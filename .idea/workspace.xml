@@ -4,12 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6c4b9e47-90f0-4ea6-8eab-f4c4afc044af" name="Changes" comment="priprava na eather">
+    <list default="true" id="6c4b9e47-90f0-4ea6-8eab-f4c4afc044af" name="Changes" comment="instaler Aetheru">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/installer.html" beforeDir="false" afterPath="$PROJECT_DIR$/installer.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/kucharka/server.js" beforeDir="false" afterPath="$PROJECT_DIR$/kucharka/server.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/style.css" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -50,61 +46,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0045497405721424" />
-      <entry key="MS500" value="1.3401087773538243" />
-      <entry key="S2" value="1.8871992945076503" />
-      <entry key="S5" value="2.9682333897604165" />
-      <entry key="S10" value="4.748582605769929" />
-      <entry key="S30" value="9.581806113123713" />
-      <entry key="S60" value="13.309779837345468" />
-      <entry key="M2" value="16.405513116029184" />
-      <entry key="M5" value="19.480483840139897" />
-      <entry key="M10" value="23.81921892170444" />
-      <entry key="M15" value="29.55532609809767" />
-      <entry key="M30" value="53.96966785642204" />
-      <entry key="H1" value="101.74856552323112" />
-      <entry key="H2" value="160.1085737147076" />
-      <entry key="H4" value="215.64081062075618" />
-      <entry key="D1" value="301.1827441458943" />
-      <entry key="W1" value="323.0532718260612" />
+      <entry key="MS100" value="1.0000000022304834" />
+      <entry key="MS500" value="1.0201369223381325" />
+      <entry key="S2" value="1.7319755848680414" />
+      <entry key="S5" value="3.074882290792803" />
+      <entry key="S10" value="4.146125494267373" />
+      <entry key="S30" value="5.448384236095633" />
+      <entry key="S60" value="7.05973652487482" />
+      <entry key="M2" value="10.275296195744426" />
+      <entry key="M5" value="18.069499757823664" />
+      <entry key="M10" value="26.794994555063102" />
+      <entry key="M15" value="34.146375515126266" />
+      <entry key="M30" value="59.044983254244045" />
+      <entry key="H1" value="107.2156970671993" />
+      <entry key="H2" value="167.88557234545334" />
+      <entry key="H4" value="226.373850769805" />
+      <entry key="D1" value="316.71268189867675" />
+      <entry key="W1" value="339.82771358638877" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
-      <entry key="S5" value="6.6058848276504155E-251" />
-      <entry key="S10" value="8.127662557061825E-126" />
-      <entry key="S30" value="2.0251608026835065E-42" />
-      <entry key="S60" value="1.5391003971906736E-21" />
-      <entry key="M2" value="4.934251776037174E-11" />
-      <entry key="M5" value="1.321886372241629E-4" />
-      <entry key="M10" value="0.024207993363545285" />
-      <entry key="M15" value="0.15366110788888576" />
-      <entry key="M30" value="1.1276546357855146" />
-      <entry key="H1" value="3.383308710061269" />
-      <entry key="H2" value="6.374775405702506" />
-      <entry key="H4" value="9.703889023011708" />
-      <entry key="D1" value="15.921462645416682" />
-      <entry key="W1" value="17.677470151880897" />
+      <entry key="S5" value="3.14260997570379E-287" />
+      <entry key="S10" value="5.60590079443996E-144" />
+      <entry key="S30" value="1.7893120808403736E-48" />
+      <entry key="S60" value="1.4467058608120268E-24" />
+      <entry key="M2" value="1.512787583896915E-12" />
+      <entry key="M5" value="3.279569081829012E-5" />
+      <entry key="M10" value="0.01205785676761728" />
+      <entry key="M15" value="0.09655427624826503" />
+      <entry key="M30" value="0.8938813700900046" />
+      <entry key="H1" value="3.0122673533312896" />
+      <entry key="H2" value="6.01507203241498" />
+      <entry key="H4" value="9.426137991057653" />
+      <entry key="D1" value="15.844588244049563" />
+      <entry key="W1" value="17.665251556000793" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9308923787492639" />
-      <entry key="MS500" value="1.3212241167035548" />
-      <entry key="S2" value="1.880922658513435" />
-      <entry key="S5" value="2.9644960072936093" />
-      <entry key="S10" value="4.745689891418935" />
-      <entry key="S30" value="9.579731258400848" />
-      <entry key="S60" value="13.308135296072539" />
-      <entry key="M2" value="16.404373800276343" />
-      <entry key="M5" value="19.47999591105134" />
-      <entry key="M10" value="23.84247550047925" />
-      <entry key="M15" value="29.706147452368278" />
-      <entry key="M30" value="55.08610871088821" />
-      <entry key="H1" value="105.11321537731334" />
-      <entry key="H2" value="166.46492125835556" />
-      <entry key="H4" value="225.33066058580596" />
-      <entry key="D1" value="317.10047266556614" />
-      <entry key="W1" value="340.7301541888165" />
+      <entry key="MS100" value="0.02956430359979746" />
+      <entry key="MS500" value="0.5144511207568693" />
+      <entry key="S2" value="1.5363114899960653" />
+      <entry key="S5" value="2.9020853595132774" />
+      <entry key="S10" value="4.006982004099786" />
+      <entry key="S30" value="5.3813017720976495" />
+      <entry key="S60" value="7.022657203608285" />
+      <entry key="M2" value="10.255675920778124" />
+      <entry key="M5" value="18.061250432139758" />
+      <entry key="M10" value="26.802459662183544" />
+      <entry key="M15" value="34.23838680525619" />
+      <entry key="M30" value="59.928589764481536" />
+      <entry key="H1" value="110.21065729400863" />
+      <entry key="H2" value="173.88290863315257" />
+      <entry key="H4" value="235.78617758612972" />
+      <entry key="D1" value="332.55352504007993" />
+      <entry key="W1" value="357.49237361538763" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -149,6 +145,11 @@
     "to.speed.mode.migration.done": "true"
   }
 }]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="T:\web\osobniweb" />
+    </key>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -175,7 +176,7 @@
       <workItem from="1798052211001" duration="274000" />
       <workItem from="1798052746503" duration="2358000" />
       <workItem from="1798058207896" duration="66000" />
-      <workItem from="1798212848628" duration="1968000" />
+      <workItem from="1798212848628" duration="2493000" />
     </task>
     <task id="LOCAL-00001" summary="start">
       <option name="closed" value="true" />
@@ -281,7 +282,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798213271195</updated>
     </task>
-    <option name="localTasksCounter" value="14" />
+    <task id="LOCAL-00014" summary="instaler Aetheru">
+      <option name="closed" value="true" />
+      <created>1798215155750</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1798215155750</updated>
+    </task>
+    <option name="localTasksCounter" value="15" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -311,6 +320,7 @@
     <MESSAGE value="odstranění klíče" />
     <MESSAGE value="upravy" />
     <MESSAGE value="priprava na eather" />
-    <option name="LAST_COMMIT_MESSAGE" value="priprava na eather" />
+    <MESSAGE value="instaler Aetheru" />
+    <option name="LAST_COMMIT_MESSAGE" value="instaler Aetheru" />
   </component>
 </project>

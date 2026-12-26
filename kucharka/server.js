@@ -48,7 +48,7 @@ const ROUTES = {
     // kalendar: { page: 'kalendar/kalendar.html', prefix: '/kalendar/' },
 };
 
-const INSTALLER_FILENAME = 'AetherBrowser-Setup-1.5.exe';
+const INSTALLER_FILENAME = 'AetherBrowser-Setup-1.6.exe';
 const INSTALLER_FILE = path.join(ROOT_DIR, INSTALLER_FILENAME);
 
 const BLOCKED_FILES = new Set([
