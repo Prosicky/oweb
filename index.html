@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="cz">
+<html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <title>Oliver Prosický</title>
+    <title>Oliver Prosický – Návrh nové stránky</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Oliver Prosický">
+    <meta name="description" content="Osobní web, projekty a kontakty Olivera Prosického.">
     <meta name="theme-color" content="#08091b">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,58 +14,177 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
     <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="novy.css">
     <script src="/pwa.js" defer></script>
 </head>
 <body>
-<header>
-    <h1>Oliver Prosický</h1>
-</header>
-<section class="kontakty">
-    <div>
-        <h2>Můj Kontakt</h2>
-        <div class="socials-box">
-            <img id="ig" src="img/Instagram_icon.png" alt="instagram-icon">
-            <a href="https://www.instagram.com/ultra_hrac/">Instagram</a>
-        </div>
-        <div class="socials-box">
-            <img src="img/fac.png" alt="facebook-icon">
-            <a href="https://www.facebook.com/profile.php?id=61573955124414">Facebook</a>
-        </div>
-        <div class="socials-box">
-            <img src="img/git.png" alt="Github-icon">
-            <a href="https://github.com/Ultrahrac">Github</a>
-        </div>
-    </div>
-    <div class="login-column">
-        <h2>Přihlášení</h2>
-        <form id="login-form" class="login-form" novalidate>
-            <div class="form-group">
-                <label for="login-username">Jméno</label>
-                <input type="text" id="login-username" name="username" placeholder="Zadej jméno" autocomplete="username"
-                       required>
-            </div>
-            <div class="form-group">
-                <label for="login-password">Heslo</label>
-                <input type="password" id="login-password" name="password" placeholder="Zadej heslo"
-                       autocomplete="current-password" required>
-            </div>
-            <button type="submit" class="login-btn">Přihlásit se</button>
-            <p id="login-message" class="login-message" role="status" aria-live="polite"></p>
-        </form>
-        <a class="install-link" href="https://github.com/Ultrahrac/Aether" target="_blank" rel="noopener noreferrer">Nainstalovat
-            prohlížeč Aether</a>
-        <a class="install-link" href="novy.html">Náhled nové úvodní stránky →</a>
-        <div id="section-picker" class="login-form" hidden>
-            <p id="section-picker-title" class="login-message info"></p>
-            <div id="section-list" class="section-list"></div>
-            <a id="download-link" class="login-btn secondary" href="/api/download/file"
-               download="AetherBrowser-Setup-1.6.exe">Stáhnout installer</a>
-            <button type="button" id="section-logout-btn" class="link-back-btn">← Odhlásit se</button>
-        </div>
-    </div>
-</section>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="#uvod" class="brand">
+                <img src="img/favicon.svg" alt="" width="34" height="34">
+                <span>Oliver Prosický</span>
+            </a>
 
-<script src="index.js"></script>
+            <nav class="topnav" aria-label="Hlavní navigace">
+                <a href="#projekty">Projekty</a>
+                <a href="#kontakty">Kontakty</a>
+            </nav>
+
+            <div class="topbar-actions">
+                <button type="button" id="install-pwa-btn" class="btn-ghost" hidden>
+                    Instalovat
+                </button>
+                <button type="button" id="open-auth-btn" class="btn-primary">
+                    Přihlásit se
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="uvod" class="page">
+        <section class="hero">
+            <p class="eyebrow">
+                <span class="dot" aria-hidden="true"></span>
+                Osobní web • Návrh
+            </p>
+            <h1>Oliver <span class="gradient-text">Prosický</span></h1>
+            <p class="hero-lead">
+                Místo pro moje projekty, kontakty a soukromé nástroje.
+                Texty i sekce tady jsou zatím jako rychlý náčrt – snadno je upravíme podle toho, co chceš ukázat.
+            </p>
+            <div class="hero-actions">
+                <button type="button" class="btn-primary btn-lg" data-open-auth>
+                    Přihlásit se
+                </button>
+                <a href="#projekty" class="btn-secondary btn-lg">
+                    Prozkoumat projekty
+                </a>
+            </div>
+        </section>
+
+        <section class="bento" aria-label="Přehled">
+            <article id="projekty" class="card card-featured">
+                <div class="card-top">
+                    <span class="badge">Hlavní projekt</span>
+                </div>
+                <h2>Prohlížeč Aether</h2>
+                <p>
+                    Vlastní prohlížeč s instalátorem dostupným přímo přes GitHub
+                    (a po přihlášení i jako přímé stažení ze serveru).
+                </p>
+                <div class="card-actions">
+                    <a class="card-link" href="https://github.com/Ultrahrac/Aether" target="_blank" rel="noopener noreferrer">
+                        Přejít na GitHub <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </article>
+
+            <article class="card card-private">
+                <div class="card-top">
+                    <span class="badge badge-muted">Chráněné</span>
+                </div>
+                <h2>Soukromá zóna</h2>
+                <p>
+                    Kuchařka, sdílené úkoly a stažení aktuálního installeru.
+                    Přihlášení se otevře až po klepnutí na tlačítko.
+                </p>
+                <div class="card-actions">
+                    <button type="button" class="card-link-btn" data-open-auth>
+                        Otevřít přihlášení <span aria-hidden="true">→</span>
+                    </button>
+                </div>
+            </article>
+
+            <a id="kontakty" class="card social-card" href="https://www.instagram.com/ultra_hrac/" target="_blank" rel="noopener noreferrer">
+                <img src="img/Instagram_icon.png" alt="Instagram" width="44" height="44">
+                <div class="social-meta">
+                    <span class="social-name">Instagram</span>
+                    <span class="social-handle">@ultra_hrac</span>
+                </div>
+                <span class="social-arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <a class="card social-card" href="https://www.facebook.com/profile.php?id=61573955124414" target="_blank" rel="noopener noreferrer">
+                <img src="img/fac.png" alt="Facebook" width="44" height="44">
+                <div class="social-meta">
+                    <span class="social-name">Facebook</span>
+                    <span class="social-handle">Profil</span>
+                </div>
+                <span class="social-arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <a class="card social-card" href="https://github.com/Ultrahrac" target="_blank" rel="noopener noreferrer">
+                <img src="img/git.png" alt="GitHub" width="44" height="44">
+                <div class="social-meta">
+                    <span class="social-name">GitHub</span>
+                    <span class="social-handle">Ultrahrac</span>
+                </div>
+                <span class="social-arrow" aria-hidden="true">↗</span>
+            </a>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span>© 2026 Oliver Prosický</span>
+            <a href="puvodni.html">← Původní verze stránky</a>
+        </div>
+    </footer>
+
+    <!-- Přihlašovací dialog: otevře se jen po klepnutí na "Přihlásit se" -->
+    <dialog id="auth-dialog" class="auth-dialog" closedby="any" aria-labelledby="auth-dialog-title">
+        <div class="dialog-panel">
+            <div class="dialog-header">
+                <h2 id="auth-dialog-title">Přihlášení</h2>
+                <button type="button" id="close-auth-btn" class="icon-close-btn" aria-label="Zavřít">
+                    ×
+                </button>
+            </div>
+
+            <form id="auth-login-view" class="dialog-form" novalidate>
+                <div class="field">
+                    <label for="auth-username">Jméno</label>
+                    <input
+                        type="text"
+                        id="auth-username"
+                        name="username"
+                        placeholder="Zadej jméno"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+                <div class="field">
+                    <label for="auth-password">Heslo</label>
+                    <input
+                        type="password"
+                        id="auth-password"
+                        name="password"
+                        placeholder="Zadej heslo"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+                <button type="submit" class="btn-primary btn-full">Přihlásit se</button>
+                <p id="auth-message" class="form-status" role="status" aria-live="polite"></p>
+            </form>
+
+            <div id="auth-sections-view" class="dialog-sections" hidden>
+                <p id="auth-welcome" class="form-status info"></p>
+                <div id="auth-section-list" class="section-grid"></div>
+                <a
+                    class="btn-secondary btn-full"
+                    href="/api/download/file"
+                    download="AetherBrowser-Setup-1.6.exe"
+                >
+                    Stáhnout installer Aether
+                </a>
+                <button type="button" id="auth-logout-btn" class="card-link-btn logout-btn">
+                    ← Odhlásit se
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="novy.js" defer></script>
 </body>
 </html>
