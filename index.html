@@ -5,53 +5,66 @@
     <title>Oliver Prosický</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Oliver Prosický">
+    <meta name="theme-color" content="#08091b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Oliver Prosický">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
     <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
     <link rel="stylesheet" href="style.css">
+    <script src="/pwa.js" defer></script>
 </head>
 <body>
-    <header>
-        <h1>Oliver Prosický</h1>
-    </header>
-    <section class="kontakty">
-        <div>
-            <h2>Můj Kontakt</h2>
-            <div class="socials-box">
-                <img id="ig" src="img/Instagram_icon.png" alt="instagram-icon">
-                <a href="https://www.instagram.com/ultra_hrac/">Instagram</a>
-            </div>
-            <div class="socials-box">
-                <img src="img/fac.png" alt="facebook-icon">
-                <a href="https://www.facebook.com/profile.php?id=61573955124414">Facebook</a>
-            </div>
-            <div class="socials-box">
-                <img src="img/git.png" alt="Github-icon">
-                <a href="https://github.com/Ultrahrac">Github</a>
-            </div>
+<header>
+    <h1>Oliver Prosický</h1>
+</header>
+<section class="kontakty">
+    <div>
+        <h2>Můj Kontakt</h2>
+        <div class="socials-box">
+            <img id="ig" src="img/Instagram_icon.png" alt="instagram-icon">
+            <a href="https://www.instagram.com/ultra_hrac/">Instagram</a>
         </div>
-        <div class="login-column">
-            <h2>Přihlášení</h2>
-            <form id="login-form" class="login-form" novalidate>
-                <div class="form-group">
-                    <label for="login-username">Jméno</label>
-                    <input type="text" id="login-username" name="username" placeholder="Zadej jméno" autocomplete="username" required>
-                </div>
-                <div class="form-group">
-                    <label for="login-password">Heslo</label>
-                    <input type="password" id="login-password" name="password" placeholder="Zadej heslo" autocomplete="current-password" required>
-                </div>
-                <button type="submit" class="login-btn">Přihlásit se</button>
-                <p id="login-message" class="login-message" role="status" aria-live="polite"></p>
-            </form>
-            <a class="install-link" href="https://github.com/Ultrahrac/Aether" target="_blank" rel="noopener noreferrer">Nainstalovat prohlížeč Aether</a>
-            <div id="section-picker" class="login-form" hidden>
-                <p id="section-picker-title" class="login-message info"></p>
-                <div id="section-list" class="section-list"></div>
-                <a id="download-link" class="login-btn secondary" href="/api/download/file" download="AetherBrowser-Setup-1.6.exe">Stáhnout installer</a>
-                <button type="button" id="section-logout-btn" class="link-back-btn">← Odhlásit se</button>
-            </div>
+        <div class="socials-box">
+            <img src="img/fac.png" alt="facebook-icon">
+            <a href="https://www.facebook.com/profile.php?id=61573955124414">Facebook</a>
         </div>
-    </section>
+        <div class="socials-box">
+            <img src="img/git.png" alt="Github-icon">
+            <a href="https://github.com/Ultrahrac">Github</a>
+        </div>
+    </div>
+    <div class="login-column">
+        <h2>Přihlášení</h2>
+        <form id="login-form" class="login-form" novalidate>
+            <div class="form-group">
+                <label for="login-username">Jméno</label>
+                <input type="text" id="login-username" name="username" placeholder="Zadej jméno" autocomplete="username"
+                       required>
+            </div>
+            <div class="form-group">
+                <label for="login-password">Heslo</label>
+                <input type="password" id="login-password" name="password" placeholder="Zadej heslo"
+                       autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="login-btn">Přihlásit se</button>
+            <p id="login-message" class="login-message" role="status" aria-live="polite"></p>
+        </form>
+        <a class="install-link" href="https://github.com/Ultrahrac/Aether" target="_blank" rel="noopener noreferrer">Nainstalovat
+            prohlížeč Aether</a>
+        <a class="install-link" href="novy.html">Náhled nové úvodní stránky →</a>
+        <div id="section-picker" class="login-form" hidden>
+            <p id="section-picker-title" class="login-message info"></p>
+            <div id="section-list" class="section-list"></div>
+            <a id="download-link" class="login-btn secondary" href="/api/download/file"
+               download="AetherBrowser-Setup-1.6.exe">Stáhnout installer</a>
+            <button type="button" id="section-logout-btn" class="link-back-btn">← Odhlásit se</button>
+        </div>
+    </div>
+</section>
 
-    <script src="index.js"></script>
+<script src="index.js"></script>
 </body>
 </html>

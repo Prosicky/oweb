@@ -70,6 +70,7 @@ const MIME_TYPES = {
     '.webp': 'image/webp',
     '.svg': 'image/svg+xml',
     '.ico': 'image/x-icon',
+    '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
 const sessions = new Map();
@@ -382,13 +383,21 @@ function serveStaticFile(req, reqPath, res) {
 
         const ext = path.extname(filePath).toLowerCase();
         const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+        const isServiceWorker = relPath === '/sw.js';
         const headers = {
             'Content-Type': contentType,
-            'Cache-Control': routeKey ? 'no-store' : 'public, max-age=60',
+            'Cache-Control': routeKey
+                ? 'no-store'
+                : isServiceWorker
+                    ? 'no-cache'
+                    : 'public, max-age=60',
             'X-Content-Type-Options': 'nosniff',
             'X-Frame-Options': 'DENY',
             'Referrer-Policy': 'same-origin',
         };
+        if (isServiceWorker) {
+            headers['Service-Worker-Allowed'] = '/';
+        }
         if (ext === '.exe') {
             headers['Content-Disposition'] = `attachment; filename="${path.basename(filePath)}"`;
         }
