@@ -140,7 +140,7 @@ function showSectionsView(sections, username) {
     // Otevření aplikace v původním režimu / stažení přidat až po přihlášení
     const classicLink = document.createElement('a');
     classicLink.className = 'btn-secondary btn-full';
-    classicLink.href = '/puvodni.html';
+    classicLink.href = '/pages/puvodni.html';
     classicLink.textContent = 'Otevřít hlavní přehled';
     sectionList.appendChild(classicLink);
 }

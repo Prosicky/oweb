@@ -20,9 +20,9 @@ function dataFile(repoFile) {
     return target;
 }
 
-const DATA_FILE = dataFile(path.join(__dirname, 'recepty.json'));
+const DATA_FILE = dataFile(path.join(ROOT_DIR, 'kucharka', 'recepty.json'));
 const TASKS_DATA_FILE = dataFile(path.join(ROOT_DIR, 'ukoly', 'ukoly.json'));
-const USERS_FILE = path.join(ROOT_DIR, 'users.json');
+const USERS_FILE = path.join(__dirname, 'users.json');
 
 const SESSION_COOKIE = 'oweb_session';
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hodin
@@ -32,31 +32,39 @@ const MAX_FAILED_LOGINS = 10;
 // Mapa klíčů sekcí -> cílová stránka a chráněná cesta
 const ROUTES = {
     kucharka: {
-        page: 'kucharka/kucharka.html',
+        page: '/kucharka/kucharka.html',
         prefix: '/kucharka/',
     },
     ukoly: {
-        page: 'ukoly/ukoly.html',
+        page: '/ukoly/ukoly.html',
         prefix: '/ukoly/',
     },
     ai: {
-        page: 'ai/ai.html',
+        page: '/ai/ai.html',
         prefix: '/ai/',
     },
     // Další sekce můžeš přidat například takto:
-    // nakup: { page: 'nakup/nakup.html', prefix: '/nakup/' },
-    // kalendar: { page: 'kalendar/kalendar.html', prefix: '/kalendar/' },
+    // nakup: { page: '/nakup/nakup.html', prefix: '/nakup/' },
+    // kalendar: { page: '/kalendar/kalendar.html', prefix: '/kalendar/' },
 };
 
 const INSTALLER_FILENAME = 'AetherBrowser-Setup-1.6.exe';
-const INSTALLER_FILE = path.join(ROOT_DIR, INSTALLER_FILENAME);
+const INSTALLER_FILE = path.join(ROOT_DIR, 'downloads', INSTALLER_FILENAME);
+
+const BLOCKED_PREFIXES = [
+    '/server/',
+    '/downloads/',
+];
 
 const BLOCKED_FILES = new Set([
-    '/users.json',
-    '/kucharka/server.js',
     '/kucharka/recepty.json',
     '/ukoly/ukoly.json',
-    `/${INSTALLER_FILENAME}`,
+]);
+
+const LEGACY_REDIRECTS = new Map([
+    ['/puvodni.html', '/pages/puvodni.html'],
+    ['/installer.html', '/pages/installer.html'],
+    ['/offline.html', '/PWA/offline.html'],
 ]);
 
 const MIME_TYPES = {
@@ -347,8 +355,18 @@ function serveStaticFile(req, reqPath, res) {
 
     const relPath = '/' + path.relative(ROOT_DIR, filePath).replace(/\\/g, '/');
 
+    // Přesměrování starých cest HTML stránek na novou strukturu
+    if (LEGACY_REDIRECTS.has(relPath)) {
+        res.writeHead(302, { Location: LEGACY_REDIRECTS.get(relPath) });
+        res.end();
+        return;
+    }
+
     // Zabraň přímému čtení serverových a datových souborů
-    if (BLOCKED_FILES.has(relPath)) {
+    if (
+        BLOCKED_FILES.has(relPath) ||
+        BLOCKED_PREFIXES.some((prefix) => relPath.startsWith(prefix))
+    ) {
         sendJson(res, 403, { error: 'Přístup odepřen.' });
         return;
     }
@@ -383,7 +401,7 @@ function serveStaticFile(req, reqPath, res) {
 
         const ext = path.extname(filePath).toLowerCase();
         const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-        const isServiceWorker = relPath === '/sw.js';
+        const isServiceWorker = relPath === '/PWA/sw.js';
         const headers = {
             'Content-Type': contentType,
             'Cache-Control': routeKey

@@ -5,119 +5,171 @@
     <title>Oliver Prosický</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Oliver Prosický">
-    <meta name="description" content="Osobní web, projekty a kontakty Olivera Prosického.">
-    <meta name="theme-color" content="#08091b">
+    <meta name="description" content="Oliver Prosický — vlastní projekty, weby na míru a nástroje. Otevřený spolupráci.">
+    <meta name="theme-color" content="#0d1016">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Oliver Prosický">
-    <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
-    <link rel="stylesheet" href="novy.css">
+    <link rel="manifest" href="/PWA/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/PWA/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+    <link rel="stylesheet" href="/novy.css">
     <script>
         if (
             (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) &&
             !new URLSearchParams(window.location.search).has('web')
         ) {
-            window.location.replace('/puvodni.html');
+            window.location.replace('/pages/puvodni.html');
         }
     </script>
-    <script src="/pwa.js" defer></script>
+    <script src="/PWA/pwa.js" defer></script>
 </head>
 <body>
-    <header class="topbar">
-        <div class="topbar-inner">
-            <a href="#uvod" class="brand">
-                <img src="img/favicon.svg" alt="" width="34" height="34">
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="#uvod" class="wordmark">
+                <span class="monogram" aria-hidden="true">OP</span>
                 <span>Oliver Prosický</span>
             </a>
 
-            <nav class="topnav" aria-label="Hlavní navigace">
-                <a href="#projekty">Projekty</a>
-                <a href="#kontakty">Kontakty</a>
+            <nav class="site-nav" aria-label="Hlavní navigace">
+                <a href="#prace">Práce</a>
+                <a href="#nabidka">Co dělám</a>
+                <a href="#kontakt">Kontakt</a>
             </nav>
 
-            <div class="topbar-actions">
-                <button type="button" id="install-pwa-btn" class="btn-ghost" hidden>
+            <div class="header-actions">
+                <button type="button" id="install-pwa-btn" class="text-action" hidden>
                     Instalovat
                 </button>
-                <button type="button" id="open-auth-btn" class="btn-primary">
+                <button type="button" id="open-auth-btn" class="login-trigger">
                     Přihlásit se
                 </button>
             </div>
         </div>
     </header>
 
-    <main id="uvod" class="page">
+    <main id="uvod" class="wrap">
         <section class="hero">
-            <p class="eyebrow">
-                <span class="dot" aria-hidden="true"></span>
-                Osobní web
-            </p>
-            <h1>Oliver <span class="gradient-text">Prosický</span></h1>
-            <p class="hero-lead">
-                Vítej na mém webu. Najdeš tady přehled mých projektů a odkazy, kde mě můžeš sledovat nebo kontaktovat.
-            </p>
-            <div class="hero-actions">
-                <a href="#projekty" class="btn-secondary btn-lg">
-                    Prozkoumat projekty
-                </a>
-                <a href="#kontakty" class="btn-ghost btn-lg">
-                    Kontakty
+            <p class="kicker">Weby a vlastní software</p>
+            <div class="hero-grid">
+                <h1 class="hero-title">
+                    Stavím weby a aplikace,<br>
+                    které dávají smysl.
+                </h1>
+                <div class="hero-aside">
+                    <p>
+                        Jsem Oliver Prosický. Vyvíjím vlastní projekty, webové stránky
+                        i menší nástroje. Postupně sem doplňuji, co tvořím a s čím můžu pomoct.
+                    </p>
+                    <div class="hero-links">
+                        <a href="#prace" class="btn-solid">Vybraná práce</a>
+                        <a href="#kontakt" class="btn-outline">Kontakt</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="prace" class="band" aria-labelledby="heading-prace">
+            <div class="band-head">
+                <span class="index-num">01</span>
+                <h2 id="heading-prace">Vybraná práce</h2>
+            </div>
+
+            <div class="ledger">
+                <a class="ledger-row" href="https://github.com/Ultrahrac/Aether" target="_blank" rel="noopener noreferrer">
+                    <span class="ledger-title">Prohlížeč Aether</span>
+                    <span class="ledger-tag">Desktopová aplikace</span>
+                    <span class="ledger-desc">
+                        Vlastní prohlížeč s veřejným zdrojovým kódem a vydáními na GitHubu.
+                    </span>
+                    <span class="ledger-cta">GitHub <span aria-hidden="true">↗</span></span>
                 </a>
             </div>
         </section>
 
-        <section class="bento" aria-label="Přehled">
-            <article id="projekty" class="card card-featured card-wide">
-                <div class="card-top">
-                    <span class="badge">Projekt</span>
-                </div>
-                <h2>Prohlížeč Aether</h2>
-                <p>
-                    Vlastní prohlížeč s instalátorem a zdrojovým kódem dostupným na GitHubu.
-                </p>
-                <div class="card-actions">
-                    <a class="card-link" href="https://github.com/Ultrahrac/Aether" target="_blank" rel="noopener noreferrer">
-                        Přejít na GitHub <span aria-hidden="true">↗</span>
-                    </a>
-                </div>
-            </article>
+        <section id="nabidka" class="band" aria-labelledby="heading-nabidka">
+            <div class="band-head">
+                <span class="index-num">02</span>
+                <h2 id="heading-nabidka">Co připravuji do nabídky</h2>
+            </div>
 
-            <a id="kontakty" class="card social-card" href="https://www.instagram.com/ultra_hrac/" target="_blank" rel="noopener noreferrer">
-                <img src="img/Instagram_icon.png" alt="Instagram" width="44" height="44">
-                <div class="social-meta">
-                    <span class="social-name">Instagram</span>
-                    <span class="social-handle">@ultra_hrac</span>
-                </div>
-                <span class="social-arrow" aria-hidden="true">↗</span>
-            </a>
+            <div class="capabilities">
+                <article class="capability">
+                    <h3>Webové stránky</h3>
+                    <p>
+                        Čisté, rychlé a přehledné weby pro jednotlivce i menší projekty.
+                        Důraz na to, aby se v nich člověk vyznal a dobře fungovaly na telefonu i počítači.
+                    </p>
+                </article>
+                <article class="capability">
+                    <h3>Vlastní nástroje</h3>
+                    <p>
+                        Menší webové a desktopové aplikace stavěné kolem konkrétního problému —
+                        od prvního návrhu až po funkční výsledek.
+                    </p>
+                </article>
+                <article class="capability">
+                    <h3>Úpravy a spolupráce</h3>
+                    <p>
+                        Když už máš rozdělaný web nebo nápad a potřebuješ ho dotáhnout,
+                        zjednodušit nebo po technické stránce postavit na nohy.
+                    </p>
+                </article>
+            </div>
 
-            <a class="card social-card" href="https://www.facebook.com/profile.php?id=61573955124414" target="_blank" rel="noopener noreferrer">
-                <img src="img/fac.png" alt="Facebook" width="44" height="44">
-                <div class="social-meta">
-                    <span class="social-name">Facebook</span>
-                    <span class="social-handle">Profil</span>
-                </div>
-                <span class="social-arrow" aria-hidden="true">↗</span>
-            </a>
+            <p class="band-note">
+                Ukázky i konkrétní rozsah spolupráce budu přidávat postupně.
+                Pokud řešíš něco už teď, ozvi se přes některý z odkazů níže.
+            </p>
+        </section>
 
-            <a class="card social-card" href="https://github.com/Ultrahrac" target="_blank" rel="noopener noreferrer">
-                <img src="img/git.png" alt="GitHub" width="44" height="44">
-                <div class="social-meta">
-                    <span class="social-name">GitHub</span>
-                    <span class="social-handle">Ultrahrac</span>
-                </div>
-                <span class="social-arrow" aria-hidden="true">↗</span>
-            </a>
+        <section id="kontakt" class="band band-last" aria-labelledby="heading-kontakt">
+            <div class="band-head">
+                <span class="index-num">03</span>
+                <h2 id="heading-kontakt">Kontakt</h2>
+            </div>
+
+            <div class="contact-grid">
+                <a class="contact-card" href="https://github.com/Ultrahrac" target="_blank" rel="noopener noreferrer">
+                    <img src="/img/git.png" alt="GitHub" width="38" height="38">
+                    <span class="contact-meta">
+                        <span class="contact-name">GitHub</span>
+                        <span class="contact-detail">github.com/Ultrahrac</span>
+                    </span>
+                    <span class="contact-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="contact-card" href="https://www.instagram.com/ultra_hrac/" target="_blank" rel="noopener noreferrer">
+                    <img src="/img/Instagram_icon.png" alt="Instagram" width="38" height="38">
+                    <span class="contact-meta">
+                        <span class="contact-name">Instagram</span>
+                        <span class="contact-detail">@ultra_hrac</span>
+                    </span>
+                    <span class="contact-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="contact-card" href="https://www.facebook.com/profile.php?id=61573955124414" target="_blank" rel="noopener noreferrer">
+                    <img src="/img/fac.png" alt="Facebook" width="38" height="38">
+                    <span class="contact-meta">
+                        <span class="contact-name">Facebook</span>
+                        <span class="contact-detail">Osobní profil</span>
+                    </span>
+                    <span class="contact-arrow" aria-hidden="true">↗</span>
+                </a>
+            </div>
         </section>
     </main>
 
     <footer class="site-footer">
         <div class="footer-inner">
             <span>© 2026 Oliver Prosický</span>
-            <a href="https://github.com/Ultrahrac" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a href="#uvod">Nahoru ↑</a>
         </div>
     </footer>
 
@@ -153,20 +205,20 @@
                         required
                     >
                 </div>
-                <button type="submit" class="btn-primary btn-full">Přihlásit se</button>
+                <button type="submit" class="btn-submit">Přihlásit se</button>
                 <p id="auth-message" class="form-status" role="status" aria-live="polite"></p>
             </form>
 
             <div id="auth-sections-view" class="dialog-sections" hidden>
                 <p id="auth-welcome" class="form-status info"></p>
                 <div id="auth-section-list" class="section-grid"></div>
-                <button type="button" id="auth-logout-btn" class="card-link-btn logout-btn">
+                <button type="button" id="auth-logout-btn" class="logout-btn">
                     ← Odhlásit se
                 </button>
             </div>
         </div>
     </dialog>
 
-    <script src="novy.js" defer></script>
+    <script src="/novy.js" defer></script>
 </body>
 </html>

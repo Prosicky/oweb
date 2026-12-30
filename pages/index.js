@@ -95,7 +95,7 @@ if (sectionLogoutBtn) {
         try {
             await fetch('/api/logout', { method: 'POST' });
         } finally {
-            window.location.href = '../index.html';
+            window.location.href = '/index.html';
         }
     });
 }

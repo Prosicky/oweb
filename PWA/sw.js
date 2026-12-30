@@ -1,19 +1,21 @@
-const CACHE_NAME = 'osobniweb-static-v2';
+const CACHE_NAME = 'osobniweb-static-v6';
 
 const PRECACHE_URLS = [
-    '/offline.html',
+    '/PWA/offline.html',
     '/style.css',
-    '/pwa.js',
-    '/manifest.webmanifest',
+    '/PWA/pwa.js',
+    '/PWA/manifest.webmanifest',
     '/img/favicon.svg',
-    '/img/icon-192.png',
-    '/img/icon-512.png',
+    '/PWA/icons/icon-192.png',
+    '/PWA/icons/icon-512.png',
+    '/PWA/icons/icon-maskable-512.png',
+    '/PWA/icons/apple-touch-icon.png',
     '/img/Instagram_icon.png',
     '/img/fac.png',
     '/img/git.png',
 ];
 
-const PROTECTED_PREFIXES = ['/api/', '/kucharka/', '/ukoly/', '/ai/'];
+const PROTECTED_PREFIXES = ['/api/', '/kucharka/', '/ukoly/', '/ai/', '/server/', '/downloads/'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -40,7 +42,7 @@ self.addEventListener('activate', (event) => {
 });
 
 function isBypassedPath(pathname) {
-    if (pathname === '/sw.js') return true;
+    if (pathname === '/PWA/sw.js') return true;
     return PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
@@ -58,13 +60,13 @@ self.addEventListener('fetch', (event) => {
     // Navigace: vždy nejdřív server, při výpadku internetu offline stránka
     if (request.mode === 'navigate') {
         event.respondWith(
-            fetch(request).catch(() => caches.match('/offline.html'))
+            fetch(request).catch(() => caches.match('/PWA/offline.html'))
         );
         return;
     }
 
     // Ikony a obrázky: cache-first
-    if (url.pathname.startsWith('/img/')) {
+    if (url.pathname.startsWith('/img/') || url.pathname.startsWith('/PWA/icons/')) {
         event.respondWith(
             caches.match(request).then((cached) => {
                 if (cached) return cached;

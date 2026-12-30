@@ -10,11 +10,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Oliver Prosický">
-    <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
-    <link rel="stylesheet" href="style.css">
-    <script src="/pwa.js" defer></script>
+    <link rel="manifest" href="/PWA/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/PWA/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="stylesheet" href="/style.css">
+    <script src="/PWA/pwa.js" defer></script>
 </head>
 <body>
 <header>
@@ -37,7 +37,7 @@
             <button type="submit" class="login-btn">Přihlásit se</button>
             <p id="login-message" class="login-message" role="status" aria-live="polite"></p>
         </form>
-        <a class="install-link web-only-link" href="index.html?web=1">← Veřejná úvodní stránka</a>
+        <a class="install-link web-only-link" href="/index.html?web=1">← Veřejná úvodní stránka</a>
         <div id="section-picker" class="login-form" hidden>
             <p id="section-picker-title" class="login-message info"></p>
             <div id="section-list" class="section-list"></div>
@@ -48,6 +48,6 @@
     </div>
 </section>
 
-<script src="index.js"></script>
+<script src="/pages/index.js"></script>
 </body>
 </html>
