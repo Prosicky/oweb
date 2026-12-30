@@ -41,6 +41,14 @@ header h1 {
     overflow-wrap: break-word;
 }
 
+.header-logo {
+    display: block;
+    height: clamp(38px, 8.5vw, 56px);
+    width: auto;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
 a {
     text-decoration: none;
     color: #BDD9D7;

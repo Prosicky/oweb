@@ -84,26 +84,13 @@ button {
 .wordmark {
     display: inline-flex;
     align-items: center;
-    gap: 0.7rem;
-    font-weight: 600;
-    font-size: 0.98rem;
-    letter-spacing: -0.015em;
     white-space: nowrap;
 }
 
-.monogram {
-    width: 30px;
-    height: 30px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--surface-hover);
-    border: 1px solid var(--border-hover);
-    color: var(--accent);
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    border-radius: 8px;
+.brand-logo {
+    display: block;
+    height: 34px;
+    width: auto;
 }
 
 .site-nav {

@@ -4,28 +4,31 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6c4b9e47-90f0-4ea6-8eab-f4c4afc044af" name="Changes" comment="uprava PWA odstraneni neporebnýho">
+    <list default="true" id="6c4b9e47-90f0-4ea6-8eab-f4c4afc044af" name="Changes" comment="srovnání projektu">
+      <change afterPath="$PROJECT_DIR$/img/logo/OP_Prosicky_logo.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/img/logo/OP_Prosicky_logoT.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/img/logo/OP_logo.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/img/logo/OP_logoT.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/img/logo/OP_logoT_1MB.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/img/logo/OP_logo_1MB.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/img/logo/Prosicky_logo.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/img/logo/Prosicky_logoT.jpg" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AetherBrowser-Setup-1.6.exe" beforeDir="false" afterPath="$PROJECT_DIR$/downloads/AetherBrowser-Setup-1.6.exe" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/img/apple-touch-icon.png" beforeDir="false" afterPath="$PROJECT_DIR$/PWA/icons/apple-touch-icon.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/img/icon-192.png" beforeDir="false" afterPath="$PROJECT_DIR$/PWA/icons/icon-192.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/img/icon-512.png" beforeDir="false" afterPath="$PROJECT_DIR$/PWA/icons/icon-512.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/img/icon-maskable-512.png" beforeDir="false" afterPath="$PROJECT_DIR$/PWA/icons/icon-maskable-512.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PWA/icons/apple-touch-icon.png" beforeDir="false" afterPath="$PROJECT_DIR$/PWA/icons/apple-touch-icon.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PWA/icons/icon-192.png" beforeDir="false" afterPath="$PROJECT_DIR$/PWA/icons/icon-192.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PWA/icons/icon-512.png" beforeDir="false" afterPath="$PROJECT_DIR$/PWA/icons/icon-512.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PWA/icons/icon-maskable-512.png" beforeDir="false" afterPath="$PROJECT_DIR$/PWA/icons/icon-maskable-512.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PWA/manifest.webmanifest" beforeDir="false" afterPath="$PROJECT_DIR$/PWA/manifest.webmanifest" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PWA/offline.html" beforeDir="false" afterPath="$PROJECT_DIR$/PWA/offline.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PWA/sw.js" beforeDir="false" afterPath="$PROJECT_DIR$/PWA/sw.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/img/favicon.svg" beforeDir="false" afterPath="$PROJECT_DIR$/img/favicon.svg" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/pages/index.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/installer.html" beforeDir="false" afterPath="$PROJECT_DIR$/pages/installer.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/kucharka/kucharka.html" beforeDir="false" afterPath="$PROJECT_DIR$/kucharka/kucharka.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/kucharka/server.js" beforeDir="false" afterPath="$PROJECT_DIR$/server/server.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/manifest.webmanifest" beforeDir="false" afterPath="$PROJECT_DIR$/PWA/manifest.webmanifest" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/novy.css" beforeDir="false" afterPath="$PROJECT_DIR$/novy.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/novy.js" beforeDir="false" afterPath="$PROJECT_DIR$/novy.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/offline.html" beforeDir="false" afterPath="$PROJECT_DIR$/PWA/offline.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/puvodni.html" beforeDir="false" afterPath="$PROJECT_DIR$/pages/puvodni.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pwa.js" beforeDir="false" afterPath="$PROJECT_DIR$/PWA/pwa.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sw.js" beforeDir="false" afterPath="$PROJECT_DIR$/PWA/sw.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pages/installer.html" beforeDir="false" afterPath="$PROJECT_DIR$/pages/installer.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pages/puvodni.html" beforeDir="false" afterPath="$PROJECT_DIR$/pages/puvodni.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/style.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ukoly/ukoly.html" beforeDir="false" afterPath="$PROJECT_DIR$/ukoly/ukoly.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/users.json" beforeDir="false" afterPath="$PROJECT_DIR$/server/users.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -66,61 +69,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000000000010594" />
-      <entry key="MS500" value="1.0044221873212513" />
-      <entry key="S2" value="1.670186455145944" />
-      <entry key="S5" value="3.8298089131921023" />
-      <entry key="S10" value="5.932838136486546" />
-      <entry key="S30" value="8.328700005996705" />
-      <entry key="S60" value="9.248954087808695" />
-      <entry key="M2" value="10.946423883592656" />
-      <entry key="M5" value="22.996753961393868" />
-      <entry key="M10" value="51.70604606481009" />
-      <entry key="M15" value="80.12920450595894" />
-      <entry key="M30" value="150.19776324147946" />
-      <entry key="H1" value="244.53903992850488" />
-      <entry key="H2" value="351.4728179282242" />
-      <entry key="H4" value="450.5469671596752" />
-      <entry key="D1" value="596.8127711350659" />
-      <entry key="W1" value="633.4142490800308" />
+      <entry key="MS100" value="1.0000000096957524" />
+      <entry key="MS500" value="1.0250003395995175" />
+      <entry key="S2" value="1.5340979813441113" />
+      <entry key="S5" value="2.737088703221379" />
+      <entry key="S10" value="4.667937917492224" />
+      <entry key="S30" value="9.310640215650242" />
+      <entry key="S60" value="11.93283232155104" />
+      <entry key="M2" value="13.758319811193031" />
+      <entry key="M5" value="15.666591351337525" />
+      <entry key="M10" value="17.971834797801655" />
+      <entry key="M15" value="22.671488639261703" />
+      <entry key="M30" value="54.934933564095395" />
+      <entry key="H1" value="139.1078019631478" />
+      <entry key="H2" value="265.71045753792583" />
+      <entry key="H4" value="397.0587477277084" />
+      <entry key="D1" value="600.1252548393444" />
+      <entry key="W1" value="651.6982797275691" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
-      <entry key="S5" value="7.71641832317247E-204" />
-      <entry key="S10" value="2.777844187133122E-102" />
-      <entry key="S30" value="1.4066858559083152E-34" />
-      <entry key="S60" value="1.216515348655852E-17" />
-      <entry key="M2" value="3.9989997652549185E-9" />
-      <entry key="M5" value="6.10479716241098E-4" />
-      <entry key="M10" value="0.03447648283165915" />
-      <entry key="M15" value="0.1364163597715747" />
-      <entry key="M30" value="0.6885999794079707" />
-      <entry key="H1" value="2.343854755439035" />
-      <entry key="H2" value="5.420771201004091" />
-      <entry key="H4" value="9.37130940565998" />
-      <entry key="D1" value="17.258148705360433" />
-      <entry key="W1" value="19.57142899253038" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="6.468092905002116E-215" />
+      <entry key="S30" value="4.0168588992402954E-72" />
+      <entry key="S60" value="2.055712234818884E-36" />
+      <entry key="M2" value="1.6438937435180348E-18" />
+      <entry key="M5" value="1.0745835407629933E-7" />
+      <entry key="M10" value="4.574118663226285E-4" />
+      <entry key="M15" value="0.007645210334545988" />
+      <entry key="M30" value="0.1630153483292185" />
+      <entry key="H1" value="1.1404111141492586" />
+      <entry key="H2" value="3.7811721439805064" />
+      <entry key="H4" value="7.826777056907781" />
+      <entry key="D1" value="16.74780855635974" />
+      <entry key="W1" value="19.487683584076766" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9526379980449465" />
-      <entry key="MS500" value="0.9947229773359298" />
-      <entry key="S2" value="1.6662897040399711" />
-      <entry key="S5" value="3.826392031631594" />
-      <entry key="S10" value="5.930225397730279" />
-      <entry key="S30" value="8.32748486116185" />
-      <entry key="S60" value="9.248277893456839" />
-      <entry key="M2" value="10.946014610706122" />
-      <entry key="M5" value="22.99699088197088" />
-      <entry key="M10" value="51.73983118969039" />
-      <entry key="M15" value="80.26438025124041" />
-      <entry key="M30" value="150.88268998056134" />
-      <entry key="H1" value="246.8736814004704" />
-      <entry key="H2" value="356.8807149900053" />
-      <entry key="H4" value="459.9063759619722" />
-      <entry key="D1" value="614.067177211338" />
-      <entry key="W1" value="652.9850714308021" />
+      <entry key="MS100" value="0.965936338225633" />
+      <entry key="MS500" value="1.017885786766778" />
+      <entry key="S2" value="1.5312621485843052" />
+      <entry key="S5" value="2.734902099070134" />
+      <entry key="S10" value="4.665905611233436" />
+      <entry key="S30" value="9.308991112948556" />
+      <entry key="S60" value="11.931622020930241" />
+      <entry key="M2" value="13.757553945868997" />
+      <entry key="M5" value="15.666226001029724" />
+      <entry key="M10" value="17.972083373549943" />
+      <entry key="M15" value="22.678925923319422" />
+      <entry key="M30" value="55.097006854060915" />
+      <entry key="H1" value="140.2436931081234" />
+      <entry key="H2" value="269.4826306589907" />
+      <entry key="H4" value="404.87557607254956" />
+      <entry key="D1" value="616.8694298453279" />
+      <entry key="W1" value="671.1853590376568" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -154,7 +157,7 @@
     "git.auto.fetch.suggestion.counter": "1",
     "javascript.preferred.runtime.type.id": "node",
     "junie.onboarding.icon.badge.shown": "true",
-    "last_opened_file_path": "T:/web/osobniweb",
+    "last_opened_file_path": "T:/web/osobniweb/img",
     "list.type.of.created.stylesheet": "CSS",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.jshint": "true",
@@ -169,6 +172,7 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="T:\web\osobniweb\img" />
       <recent name="T:\web\osobniweb" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
@@ -204,7 +208,7 @@
       <workItem from="1798212848628" duration="2493000" />
       <workItem from="1798297196989" duration="285000" />
       <workItem from="1798617089615" duration="327000" />
-      <workItem from="1798642935800" duration="6286000" />
+      <workItem from="1798642935800" duration="7429000" />
     </task>
     <task id="LOCAL-00001" summary="start">
       <option name="closed" value="true" />
@@ -358,7 +362,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798645133631</updated>
     </task>
-    <option name="localTasksCounter" value="20" />
+    <task id="LOCAL-00020" summary="srovnání projektu">
+      <option name="closed" value="true" />
+      <created>1798650063636</created>
+      <option name="number" value="00020" />
+      <option name="presentableId" value="LOCAL-00020" />
+      <option name="project" value="LOCAL" />
+      <updated>1798650063636</updated>
+    </task>
+    <option name="localTasksCounter" value="21" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -394,6 +406,7 @@
     <MESSAGE value="PWA rozdělení (oprava: 1)" />
     <MESSAGE value="PWA rozdělení (oprava: 2)" />
     <MESSAGE value="uprava PWA odstraneni neporebnýho" />
-    <option name="LAST_COMMIT_MESSAGE" value="uprava PWA odstraneni neporebnýho" />
+    <MESSAGE value="srovnání projektu" />
+    <option name="LAST_COMMIT_MESSAGE" value="srovnání projektu" />
   </component>
 </project>
