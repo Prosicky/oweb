@@ -1,0 +1,33 @@
+# Závislosti a logy (Node.js)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Proměnné prostředí a tajné údaje
+.env
+.env.*
+!.env.example
+
+# IDE a editory
+.idea/
+*.iml
+.vscode/
+
+# Lokální stav nástrojů
+.omc/
+
+# Systémové a dočasné soubory
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.bak
+
+# Vybrané složky projektu
+/kucharka/
+/ukoly/
+/PWA/
+/pages/

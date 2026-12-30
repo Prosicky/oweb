@@ -1,10 +1,11 @@
-const CACHE_NAME = 'osobniweb-static-v7';
+const CACHE_NAME = 'osobniweb-static-v8';
 
 const PRECACHE_URLS = [
     '/PWA/offline.html',
     '/style.css',
     '/PWA/pwa.js',
     '/PWA/manifest.webmanifest',
+    '/favicon.ico',
     '/img/favicon.png',
     '/img/favicon.svg',
     '/img/logo-wordmark-dark.png',
