@@ -136,6 +136,13 @@ function showSectionsView(sections, username) {
         });
         sectionList.appendChild(tile);
     });
+
+    // Otevření aplikace v původním režimu / stažení přidat až po přihlášení
+    const classicLink = document.createElement('a');
+    classicLink.className = 'btn-secondary btn-full';
+    classicLink.href = '/puvodni.html';
+    classicLink.textContent = 'Otevřít hlavní přehled';
+    sectionList.appendChild(classicLink);
 }
 
 function openAuthDialog() {

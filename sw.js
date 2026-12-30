@@ -1,4 +1,4 @@
-const CACHE_NAME = 'osobniweb-static-v1';
+const CACHE_NAME = 'osobniweb-static-v2';
 
 const PRECACHE_URLS = [
     '/offline.html',

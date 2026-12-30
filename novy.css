@@ -272,6 +272,10 @@ a {
         linear-gradient(160deg, rgba(24, 22, 54, 0.86), rgba(11, 14, 34, 0.86));
 }
 
+.card-wide {
+    grid-column: 1 / -1;
+}
+
 .card h2 {
     margin: 0;
     font-size: clamp(1.35rem, 3vw, 1.7rem);

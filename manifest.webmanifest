@@ -1,11 +1,11 @@
 {
   "name": "Oliver Prosický",
   "short_name": "Oliver",
-  "description": "Osobní web, kontakty, kuchařka a úkoly Olivera Prosického.",
+  "description": "Osobní web a kontakty Olivera Prosického.",
   "lang": "cs",
   "dir": "ltr",
   "id": "/",
-  "start_url": "/index.html",
+  "start_url": "/puvodni.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",

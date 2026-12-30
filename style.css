@@ -654,6 +654,12 @@ a:hover {
     }
 }
 
+@media (display-mode: standalone) {
+    .web-only-link {
+        display: none !important;
+    }
+}
+
 @media (max-width: 600px) {
     header {
         margin: 0.5rem 0.5rem 0;
