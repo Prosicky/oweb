@@ -14,9 +14,57 @@ const closeContactBtn = document.getElementById('close-contact-btn');
 const contactEmailValue = document.getElementById('contact-email-value');
 const copyEmailBtn = document.getElementById('copy-email-btn');
 const copyEmailStatus = document.getElementById('copy-email-status');
+const viewPanels = Array.from(document.querySelectorAll('[data-view]'));
+const viewLinks = Array.from(document.querySelectorAll('[data-view-link]'));
+const navLinks = Array.from(document.querySelectorAll('.site-nav [data-view-link]'));
+const validViews = new Set(viewPanels.map((panel) => panel.dataset.view));
 
 let currentSession = null;
 let copyStatusTimer = null;
+
+function setActiveView(viewName, { updateHash = false, scrollTop = false } = {}) {
+    const targetView = validViews.has(viewName) ? viewName : 'uvod';
+
+    viewPanels.forEach((panel) => {
+        panel.hidden = panel.dataset.view !== targetView;
+    });
+
+    navLinks.forEach((link) => {
+        if (link.dataset.viewLink === targetView) {
+            link.setAttribute('aria-current', 'page');
+        } else {
+            link.removeAttribute('aria-current');
+        }
+    });
+
+    if (updateHash) {
+        const nextHash = `#${targetView}`;
+        if (window.location.hash !== nextHash) {
+            history.pushState(null, '', nextHash);
+        }
+    }
+
+    if (scrollTop) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+}
+
+viewLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
+        const targetView = link.dataset.viewLink;
+        if (!validViews.has(targetView)) return;
+        event.preventDefault();
+        setActiveView(targetView, { updateHash: true, scrollTop: true });
+    });
+});
+
+window.addEventListener('hashchange', () => {
+    const hashView = window.location.hash.replace(/^#/, '');
+    if (hashView === 'kontakt') return;
+    setActiveView(hashView, { scrollTop: true });
+});
+
+setActiveView(window.location.hash.replace(/^#/, ''));
 
 // --- Top-layer exit fallback for Firefox / Safari ---
 let supportsDisplayTransition;
@@ -258,6 +306,74 @@ async function checkSession() {
 }
 
 checkSession();
+
+const fotkyGallery = document.getElementById('fotky-gallery');
+
+async function loadFotkyGallery() {
+    if (!fotkyGallery) return;
+    try {
+        const response = await fetch('/api/projects', { cache: 'no-store' });
+        if (!response.ok) return;
+        const items = await response.json();
+        if (!Array.isArray(items) || items.length === 0) return;
+
+        fotkyGallery.replaceChildren();
+        items.forEach((item) => {
+            const card = document.createElement('article');
+            card.className = item.wide ? 'gallery-card gallery-card-wide' : 'gallery-card';
+
+            const mediaWrap = document.createElement('div');
+            mediaWrap.className = item.kind === 'video'
+                ? 'gallery-media gallery-media-video'
+                : 'gallery-media';
+
+            if (item.kind === 'video') {
+                const video = document.createElement('video');
+                video.src = item.url;
+                video.controls = true;
+                video.muted = true;
+                video.playsInline = true;
+                video.preload = 'metadata';
+                mediaWrap.appendChild(video);
+            } else {
+                const img = document.createElement('img');
+                img.src = item.url;
+                img.alt = item.title || 'Nafocený projekt';
+                img.loading = 'lazy';
+                mediaWrap.appendChild(img);
+            }
+
+            const body = document.createElement('div');
+            body.className = 'gallery-body';
+
+            const meta = document.createElement('div');
+            meta.className = 'gallery-meta';
+
+            const heading = document.createElement('h3');
+            heading.textContent = item.title || 'Bez názvu';
+
+            const tag = document.createElement('span');
+            tag.className = 'ledger-tag';
+            tag.textContent = item.tag || (item.kind === 'video' ? 'Video' : 'Fotka');
+
+            meta.append(heading, tag);
+            body.appendChild(meta);
+
+            if (item.description) {
+                const desc = document.createElement('p');
+                desc.textContent = item.description;
+                body.appendChild(desc);
+            }
+
+            card.append(mediaWrap, body);
+            fotkyGallery.appendChild(card);
+        });
+    } catch {
+        // Server nedostupný nebo offline — ponechají se zástupné karty
+    }
+}
+
+loadFotkyGallery();
 
 if (loginView) {
     loginView.addEventListener('submit', async (event) => {

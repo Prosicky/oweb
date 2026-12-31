@@ -5,7 +5,7 @@
     <title>Oliver Prosický</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Oliver Prosický">
-    <meta name="description" content="Oliver Prosický — vlastní projekty, weby na míru a nástroje. Otevřený spolupráci.">
+    <meta name="description" content="Oliver Prosický — osobní archiv vlastních projektů, nástrojů, fotek a záběrů z dronu.">
     <meta name="theme-color" content="#0d1016">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,13 +35,14 @@
 <body>
     <header class="site-header">
         <div class="header-inner">
-            <a href="#uvod" class="wordmark" aria-label="Oliver Prosický — úvod">
+            <a href="#uvod" class="wordmark" data-view-link="uvod" aria-label="Oliver Prosický — úvod">
                 <img src="/img/logo-wordmark-dark.png" alt="Oliver Prosický" class="brand-logo" width="136" height="34">
             </a>
 
             <nav class="site-nav" aria-label="Hlavní navigace">
-                <a href="#prace">Práce</a>
-                <a href="#nabidka">Co dělám</a>
+                <a href="#uvod" data-view-link="uvod" aria-current="page">Úvod</a>
+                <a href="#prace" data-view-link="prace">Projekty</a>
+                <a href="#fotky" data-view-link="fotky">Nafocené projekty</a>
                 <a href="#kontakt">Kontakt</a>
             </nav>
 
@@ -57,30 +58,50 @@
     </header>
 
     <main id="uvod" class="wrap">
-        <section class="hero">
-            <p class="kicker">Weby a vlastní software</p>
-            <div class="hero-grid">
-                <h1 class="hero-title">
-                    Stavím weby a aplikace,<br>
-                    které dávají smysl.
-                </h1>
-                <div class="hero-aside">
-                    <p>
-                        Jsem Oliver Prosický. Vyvíjím vlastní projekty, webové stránky
-                        i menší nástroje. Postupně sem doplňuji, co tvořím a s čím můžu pomoct.
-                    </p>
-                    <div class="hero-links">
-                        <a href="#prace" class="btn-solid">Vybraná práce</a>
-                        <a href="#kontakt" class="btn-outline">Kontakt</a>
+        <section class="hero view-panel" data-view="uvod" aria-labelledby="heading-uvod">
+            <!-- Náhledová vrstva v pozadí připravená pro budoucí video nebo fotky z dronu -->
+            <div class="hero-media-bg" aria-hidden="true">
+                <!-- Jakmile budeš mít video z dronu, nahraj ho např. do /img/dron.mp4 a odkomentuj řádek níže: -->
+                <!--
+                <video class="hero-drone-video" autoplay muted loop playsinline preload="metadata" poster="/img/dron-poster.jpg">
+                    <source src="/img/dron.mp4" type="video/mp4">
+                </video>
+                -->
+                <div class="hero-drone-placeholder">
+                    <span class="drone-frame-corner drone-frame-tl"></span>
+                    <span class="drone-frame-corner drone-frame-tr"></span>
+                    <span class="drone-frame-corner drone-frame-bl"></span>
+                    <span class="drone-frame-corner drone-frame-br"></span>
+                    <span class="drone-badge">Náhled pro video / fotky z dronu</span>
+                </div>
+                <div class="hero-media-fade"></div>
+            </div>
+
+            <div class="hero-content">
+                <p class="kicker">hobby</p>
+                <div class="hero-grid">
+                    <h1 id="heading-uvod" class="hero-title">
+                        Osobní místo pro<br>
+                        moje projekty a záběry.
+                    </h1>
+                    <div class="hero-aside">
+                        <p>
+                            Jsem Oliver Prosický. Ukládám si sem vlastní weby, aplikace,
+                            menší nástroje i fotky a videa z dronu. Ostatní sekce najdeš
+                            v horní liště.
+                        </p>
+                        <div class="hero-links">
+                            <a href="#prace" class="btn-solid" data-view-link="prace">Projekty</a>
+                            <a href="#fotky" class="btn-outline" data-view-link="fotky">Nafocené projekty</a>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section id="prace" class="band" aria-labelledby="heading-prace">
+        <section id="prace" class="band view-panel" data-view="prace" aria-labelledby="heading-prace" hidden>
             <div class="band-head">
-                <span class="index-num">01</span>
-                <h2 id="heading-prace">Vybraná práce</h2>
+                <h2 id="heading-prace">Moje projekty</h2>
             </div>
 
             <div class="ledger">
@@ -93,47 +114,107 @@
                     <span class="ledger-cta">GitHub <span aria-hidden="true">↗</span></span>
                 </a>
             </div>
+
+            <div class="sub-band">
+                <div class="band-head">
+                    <h3>Co si sem ukládám</h3>
+                </div>
+
+                <div class="capabilities">
+                    <article class="capability">
+                        <h3>Webové stránky</h3>
+                        <p>
+                            Osobní weby a pokusy, které si dělám pro sebe nebo si na nich
+                            zkouším nové věci a nápady.
+                        </p>
+                    </article>
+                    <article class="capability">
+                        <h3>Vlastní nástroje</h3>
+                        <p>
+                            Menší webové a desktopové aplikace, které řeší konkrétní věc
+                            a chci je mít pohromadě.
+                        </p>
+                    </article>
+                    <article class="capability">
+                        <h3>Fotky a záběry</h3>
+                        <p>
+                            Snímky a videa z dronu i nafocené projekty, které si postupně
+                            archivuji v záložce Nafocené projekty.
+                        </p>
+                    </article>
+                </div>
+
+                <p class="band-note">
+                    Další projekty sem přidávám postupně podle toho, co zrovna zkouším a dokončuji.
+                </p>
+            </div>
         </section>
 
-        <section id="nabidka" class="band" aria-labelledby="heading-nabidka">
+        <section id="fotky" class="band view-panel" data-view="fotky" aria-labelledby="heading-fotky" hidden>
             <div class="band-head">
-                <span class="index-num">02</span>
-                <h2 id="heading-nabidka">Co připravuji do nabídky</h2>
+                <h2 id="heading-fotky">Nafocené projekty</h2>
             </div>
-
-            <div class="capabilities">
-                <article class="capability">
-                    <h3>Webové stránky</h3>
-                    <p>
-                        Čisté, rychlé a přehledné weby pro jednotlivce i menší projekty.
-                        Důraz na to, aby se v nich člověk vyznal a dobře fungovaly na telefonu i počítači.
-                    </p>
-                </article>
-                <article class="capability">
-                    <h3>Vlastní nástroje</h3>
-                    <p>
-                        Menší webové a desktopové aplikace stavěné kolem konkrétního problému —
-                        od prvního návrhu až po funkční výsledek.
-                    </p>
-                </article>
-                <article class="capability">
-                    <h3>Úpravy a spolupráce</h3>
-                    <p>
-                        Když už máš rozdělaný web nebo nápad a potřebuješ ho dotáhnout,
-                        zjednodušit nebo po technické stránce postavit na nohy.
-                    </p>
-                </article>
-            </div>
-
-            <p class="band-note">
-                Ukázky i konkrétní rozsah spolupráce budu přidávat postupně.
-                Pokud řešíš něco už teď, ozvi se přes některý z odkazů níže.
+            <p class="band-intro">
+                Archiv fotek a krátkých záběrů z dronu. Jakmile budu mít hotový materiál,
+                budu ho sem postupně doplňovat.
             </p>
+
+            <div id="fotky-gallery" class="gallery-grid">
+                <article class="gallery-card gallery-card-wide">
+                    <div class="gallery-media gallery-media-video">
+                        <!-- Až bude video z dronu: <video src="/img/dron.mp4" controls muted playsinline preload="metadata"></video> -->
+                        <div class="gallery-placeholder">
+                            <span class="gallery-placeholder-label">DRON VIDEO</span>
+                            <span class="gallery-placeholder-text">Místo připravené pro první záběr z dronu</span>
+                        </div>
+                    </div>
+                    <div class="gallery-body">
+                        <div class="gallery-meta">
+                            <h3>Záběry z dronu</h3>
+                            <span class="ledger-tag">Připravuje se</span>
+                        </div>
+                        <p>Krátké letecké videoklipy a náhledy, které časem doplním i na úvodní obrazovku.</p>
+                    </div>
+                </article>
+
+                <article class="gallery-card">
+                    <div class="gallery-media">
+                        <!-- Až budou fotky: <img src="/img/projekt-01.jpg" alt="Nafocený projekt 01" loading="lazy"> -->
+                        <div class="gallery-placeholder">
+                            <span class="gallery-placeholder-label">FOTKA 01</span>
+                            <span class="gallery-placeholder-text">Náhled projektu</span>
+                        </div>
+                    </div>
+                    <div class="gallery-body">
+                        <div class="gallery-meta">
+                            <h3>Nafocený projekt 01</h3>
+                            <span class="ledger-tag">Připravuje se</span>
+                        </div>
+                        <p>Prostor pro fotky a krátký popis prvního nafoceného projektu.</p>
+                    </div>
+                </article>
+
+                <article class="gallery-card">
+                    <div class="gallery-media">
+                        <!-- Až budou fotky: <img src="/img/projekt-02.jpg" alt="Nafocený projekt 02" loading="lazy"> -->
+                        <div class="gallery-placeholder">
+                            <span class="gallery-placeholder-label">FOTKA 02</span>
+                            <span class="gallery-placeholder-text">Náhled projektu</span>
+                        </div>
+                    </div>
+                    <div class="gallery-body">
+                        <div class="gallery-meta">
+                            <h3>Nafocený projekt 02</h3>
+                            <span class="ledger-tag">Připravuje se</span>
+                        </div>
+                        <p>Prostor pro další sérii fotek z hotových nebo rozpracovaných věcí.</p>
+                    </div>
+                </article>
+            </div>
         </section>
 
         <section id="kontakt" class="band band-last" aria-labelledby="heading-kontakt">
             <div class="band-head">
-                <span class="index-num">03</span>
                 <h2 id="heading-kontakt">Kontakt</h2>
             </div>
 
@@ -169,7 +250,7 @@
     <footer class="site-footer">
         <div class="footer-inner">
             <span>© 2026 Oliver Prosický</span>
-            <a href="#uvod">Nahoru ↑</a>
+            <a href="#uvod" data-view-link="uvod">Úvod ↑</a>
         </div>
     </footer>
 

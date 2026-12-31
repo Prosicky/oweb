@@ -22,6 +22,10 @@ function dataFile(repoFile) {
 
 const DATA_FILE = dataFile(path.join(ROOT_DIR, 'kucharka', 'recepty.json'));
 const TASKS_DATA_FILE = dataFile(path.join(ROOT_DIR, 'ukoly', 'ukoly.json'));
+const PROJECTS_DATA_FILE = dataFile(path.join(ROOT_DIR, 'fotky', 'projekty.json'));
+const UPLOADS_DIR = DATA_DIR
+    ? path.join(DATA_DIR, 'uploads')
+    : path.join(ROOT_DIR, 'uploads');
 const USERS_FILE = path.join(__dirname, 'users.json');
 
 const SESSION_COOKIE = 'oweb_session';
@@ -39,9 +43,10 @@ const ROUTES = {
         page: '/ukoly/ukoly.html',
         prefix: '/ukoly/',
     },
-    ai: {
-        page: '/ai/ai.html',
-        prefix: '/ai/',
+    fotky: {
+        name: 'Nahrát fotky / videa',
+        page: '/fotky/fotky.html',
+        prefix: '/fotky/',
     },
     // Další sekce můžeš přidat například takto:
     // nakup: { page: '/nakup/nakup.html', prefix: '/nakup/' },
@@ -59,6 +64,7 @@ const BLOCKED_PREFIXES = [
 const BLOCKED_FILES = new Set([
     '/kucharka/recepty.json',
     '/ukoly/ukoly.json',
+    '/fotky/projekty.json',
 ]);
 
 const LEGACY_REDIRECTS = new Map([
@@ -76,8 +82,13 @@ const MIME_TYPES = {
     '.jpg': 'image/jpeg',
     '.jpeg': 'image/jpeg',
     '.webp': 'image/webp',
+    '.gif': 'image/gif',
     '.svg': 'image/svg+xml',
     '.ico': 'image/x-icon',
+    '.mp4': 'video/mp4',
+    '.m4v': 'video/mp4',
+    '.webm': 'video/webm',
+    '.mov': 'video/quicktime',
     '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
@@ -129,7 +140,7 @@ function getAvailableSections(allowedKeys) {
         .filter(([key]) => allowedKeys.includes('*') || allowedKeys.includes(key))
         .map(([key, cfg]) => ({
             key,
-            name: key.charAt(0).toUpperCase() + key.slice(1),
+            name: cfg.name || key.charAt(0).toUpperCase() + key.slice(1),
             page: cfg.page,
         }));
 }
@@ -267,6 +278,132 @@ function readTasks() {
 
 function writeTasks(tasks) {
     fs.writeFileSync(TASKS_DATA_FILE, JSON.stringify(tasks, null, 2) + '\n', 'utf-8');
+}
+
+const MAX_UPLOAD_BYTES = 200 * 1024 * 1024; // 200 MB
+const ALLOWED_MEDIA_MIME = new Map([
+    ['image/jpeg', { ext: '.jpg', kind: 'image' }],
+    ['image/png', { ext: '.png', kind: 'image' }],
+    ['image/webp', { ext: '.webp', kind: 'image' }],
+    ['image/gif', { ext: '.gif', kind: 'image' }],
+    ['video/mp4', { ext: '.mp4', kind: 'video' }],
+    ['video/x-m4v', { ext: '.m4v', kind: 'video' }],
+    ['video/webm', { ext: '.webm', kind: 'video' }],
+    ['video/quicktime', { ext: '.mov', kind: 'video' }],
+]);
+const ALLOWED_MEDIA_EXT = new Map([
+    ['.jpg', { mime: 'image/jpeg', kind: 'image' }],
+    ['.jpeg', { mime: 'image/jpeg', kind: 'image' }],
+    ['.png', { mime: 'image/png', kind: 'image' }],
+    ['.webp', { mime: 'image/webp', kind: 'image' }],
+    ['.gif', { mime: 'image/gif', kind: 'image' }],
+    ['.mp4', { mime: 'video/mp4', kind: 'video' }],
+    ['.m4v', { mime: 'video/mp4', kind: 'video' }],
+    ['.webm', { mime: 'video/webm', kind: 'video' }],
+    ['.mov', { mime: 'video/quicktime', kind: 'video' }],
+]);
+
+function ensureUploadsDir() {
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+
+function readProjects() {
+    if (!fs.existsSync(PROJECTS_DATA_FILE)) {
+        fs.mkdirSync(path.dirname(PROJECTS_DATA_FILE), { recursive: true });
+        fs.writeFileSync(PROJECTS_DATA_FILE, '[]\n', 'utf-8');
+        return [];
+    }
+    const raw = fs.readFileSync(PROJECTS_DATA_FILE, 'utf-8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+}
+
+function writeProjects(projects) {
+    fs.mkdirSync(path.dirname(PROJECTS_DATA_FILE), { recursive: true });
+    fs.writeFileSync(PROJECTS_DATA_FILE, JSON.stringify(projects, null, 2) + '\n', 'utf-8');
+}
+
+function decodeHeaderValue(value) {
+    if (typeof value !== 'string') return '';
+    try {
+        return decodeURIComponent(value).trim();
+    } catch {
+        return value.trim();
+    }
+}
+
+function serveUploadedMedia(req, res, rawFilename) {
+    let filename;
+    try {
+        filename = decodeURIComponent(rawFilename);
+    } catch {
+        sendJson(res, 400, { error: 'Neplatný název souboru.' });
+        return;
+    }
+
+    if (!filename || filename !== path.basename(filename) || filename.includes('\0')) {
+        sendJson(res, 403, { error: 'Přístup odepřen.' });
+        return;
+    }
+
+    const filePath = path.resolve(UPLOADS_DIR, filename);
+    if (!filePath.startsWith(UPLOADS_DIR + path.sep)) {
+        sendJson(res, 403, { error: 'Přístup odepřen.' });
+        return;
+    }
+
+    fs.stat(filePath, (err, stats) => {
+        if (err || !stats.isFile()) {
+            sendJson(res, 404, { error: 'Soubor nenalezen.' });
+            return;
+        }
+
+        const ext = path.extname(filePath).toLowerCase();
+        const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+        const total = stats.size;
+        const baseHeaders = {
+            'Content-Type': contentType,
+            'Accept-Ranges': 'bytes',
+            'Cache-Control': 'public, max-age=3600',
+            'X-Content-Type-Options': 'nosniff',
+            'X-Frame-Options': 'DENY',
+            'Referrer-Policy': 'same-origin',
+        };
+
+        const range = req.headers.range;
+        if (range) {
+            const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+            if (!match) {
+                res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+                res.end();
+                return;
+            }
+            let start = match[1] ? parseInt(match[1], 10) : 0;
+            let end = match[2] ? parseInt(match[2], 10) : total - 1;
+            if (!match[1] && match[2]) {
+                start = Math.max(0, total - parseInt(match[2], 10));
+                end = total - 1;
+            }
+            if (start >= total || end >= total || start > end) {
+                res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+                res.end();
+                return;
+            }
+            res.writeHead(206, {
+                ...baseHeaders,
+                'Content-Range': `bytes ${start}-${end}/${total}`,
+                'Content-Length': end - start + 1,
+            });
+            fs.createReadStream(filePath, { start, end }).pipe(res);
+            return;
+        }
+
+        res.writeHead(200, {
+            ...baseHeaders,
+            'Content-Length': total,
+        });
+        fs.createReadStream(filePath).pipe(res);
+    });
 }
 
 function canSeeTask(task, username) {
@@ -846,64 +983,183 @@ const server = http.createServer(async (req, res) => {
         return;
     }
 
-    // POST /api/ai - AI chat endpoint
-    if (req.method === 'POST' && pathname === '/api/ai') {
+    // GET /api/projects - veřejný seznam nahraných fotek a videí pro záložku Nafocené projekty
+    if (req.method === 'GET' && pathname === '/api/projects') {
+        try {
+            const projects = readProjects().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            sendJson(res, 200, projects);
+        } catch (error) {
+            console.error('Chyba při čtení nafocených projektů:', error);
+            sendJson(res, 500, { error: 'Nepodařilo se načíst nafocené projekty.' });
+        }
+        return;
+    }
+
+    // GET /api/uploads/:filename - veřejné servírování nahraných fotek a videí (s podporou Range)
+    if (req.method === 'GET' && pathname.startsWith('/api/uploads/')) {
+        const rawFilename = pathname.slice('/api/uploads/'.length);
+        serveUploadedMedia(req, res, rawFilename);
+        return;
+    }
+
+    // POST /api/projects - nahrání nové fotky nebo videa (pouze pro přihlášené s přístupem 'fotky')
+    if (req.method === 'POST' && pathname === '/api/projects') {
         const session = getSession(req);
-        if (!session || !userHasAccess(session, 'ai')) {
-            sendJson(res, 401, { error: 'Pro přístup k AI chatu se nejdřív přihlas.' });
+        if (!session || !userHasAccess(session, 'fotky')) {
+            sendJson(res, 401, { error: 'Pro nahrávání fotek a videí se nejdřív přihlas.' });
+            return;
+        }
+
+        const title = decodeHeaderValue(req.headers['x-title']);
+        const description = decodeHeaderValue(req.headers['x-description']);
+        const tagHeader = decodeHeaderValue(req.headers['x-tag']);
+        const originalName = decodeHeaderValue(req.headers['x-filename']);
+        const wide = req.headers['x-wide'] === '1' || req.headers['x-wide'] === 'true';
+        const contentType = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+
+        if (!title) {
+            sendJson(res, 400, { error: 'Vyplň prosím název.' });
+            req.resume();
+            return;
+        }
+
+        const mimeInfo = ALLOWED_MEDIA_MIME.get(contentType);
+        const origExt = path.extname(originalName).toLowerCase();
+        const extInfo = ALLOWED_MEDIA_EXT.get(origExt);
+        if (!mimeInfo && !extInfo) {
+            sendJson(res, 400, { error: 'Nepodporovaný formát souboru. Podporované jsou JPG, PNG, WebP, GIF, MP4, WebM, MOV a M4V.' });
+            req.resume();
+            return;
+        }
+
+        const ext = mimeInfo ? mimeInfo.ext : origExt;
+        const kind = mimeInfo ? mimeInfo.kind : extInfo.kind;
+        const storedMime = mimeInfo ? contentType : extInfo.mime;
+
+        const contentLength = Number(req.headers['content-length'] || 0);
+        if (contentLength > MAX_UPLOAD_BYTES) {
+            sendJson(res, 413, { error: 'Soubor je příliš velký (maximum je 200 MB).' });
+            req.resume();
+            return;
+        }
+
+        ensureUploadsDir();
+        const id = crypto.randomUUID();
+        const filename = `${id}${ext}`;
+        const targetPath = path.join(UPLOADS_DIR, filename);
+
+        let receivedBytes = 0;
+        let finished = false;
+        const writeStream = fs.createWriteStream(targetPath);
+
+        const cleanupFile = () => {
+            fs.unlink(targetPath, () => {});
+        };
+
+        const fail = (status, message) => {
+            if (finished) return;
+            finished = true;
+            writeStream.destroy();
+            cleanupFile();
+            sendJson(res, status, { error: message });
+        };
+
+        req.on('data', (chunk) => {
+            if (finished) return;
+            receivedBytes += chunk.length;
+            if (receivedBytes > MAX_UPLOAD_BYTES) {
+                fail(413, 'Soubor je příliš velký (maximum je 200 MB).');
+                req.destroy();
+            }
+        });
+
+        req.on('aborted', () => {
+            if (!finished) {
+                finished = true;
+                writeStream.destroy();
+                cleanupFile();
+            }
+        });
+
+        req.on('error', (error) => {
+            console.error('Chyba při příjmu souboru:', error);
+            fail(500, 'Nepodařilo se nahrát soubor.');
+        });
+
+        writeStream.on('error', (error) => {
+            console.error('Chyba při zápisu souboru:', error);
+            fail(500, 'Nepodařilo se uložit soubor.');
+        });
+
+        writeStream.on('finish', () => {
+            if (finished) return;
+            if (receivedBytes === 0) {
+                fail(400, 'Soubor je prázdný.');
+                return;
+            }
+            finished = true;
+            try {
+                const newProject = {
+                    id,
+                    title,
+                    description,
+                    tag: tagHeader || (kind === 'video' ? 'Video' : 'Fotka'),
+                    kind,
+                    mimeType: storedMime,
+                    filename,
+                    originalName: originalName || filename,
+                    size: receivedBytes,
+                    url: `/api/uploads/${encodeURIComponent(filename)}`,
+                    wide: Boolean(wide),
+                    createdBy: session.username,
+                    createdAt: Date.now(),
+                };
+                const projects = readProjects();
+                projects.push(newProject);
+                writeProjects(projects);
+                sendJson(res, 201, newProject);
+            } catch (error) {
+                console.error('Chyba při ukládání metadat:', error);
+                cleanupFile();
+                sendJson(res, 500, { error: 'Nepodařilo se uložit záznam.' });
+            }
+        });
+
+        req.pipe(writeStream);
+        return;
+    }
+
+    // DELETE /api/projects/:id - smazání nahrané fotky nebo videa
+    if (req.method === 'DELETE' && pathname.startsWith('/api/projects/')) {
+        const session = getSession(req);
+        if (!session || !userHasAccess(session, 'fotky')) {
+            sendJson(res, 401, { error: 'Pro mazání fotek a videí se nejdřív přihlas.' });
             return;
         }
         try {
-            const body = await parseJsonBody(req);
-            const messages = Array.isArray(body.messages) ? body.messages : [];
-            const apiKey = typeof body.apiKey === 'string' ? body.apiKey.trim() : '';
-            const model = typeof body.model === 'string' ? body.model : 'claude-sonnet-4-5';
-
-            if (!messages.length) {
-                sendJson(res, 400, { error: 'Chybí zprávy.' });
+            const id = decodeURIComponent(pathname.slice('/api/projects/'.length));
+            if (!id) {
+                sendJson(res, 400, { error: 'Chybí ID položky.' });
                 return;
             }
-            if (!apiKey) {
-                sendJson(res, 400, { error: 'Chybí API klíč.' });
+            const projects = readProjects();
+            const target = projects.find((item) => item.id === id);
+            if (!target) {
+                sendJson(res, 404, { error: 'Položka nenalezena.' });
                 return;
             }
-
-            // Proxy request to Anthropic API
-            const anthropicResponse = await fetch('https://api.anthropic.com/v1/messages', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'x-api-key': apiKey,
-                    'anthropic-version': '2023-06-01',
-                },
-                body: JSON.stringify({
-                    model,
-                    max_tokens: 4096,
-                    messages: messages.map(m => ({ role: m.role, content: m.content })),
-                }),
-            });
-
-            const data = await anthropicResponse.json();
-
-            if (!anthropicResponse.ok) {
-                console.error('Anthropic API error:', data);
-                sendJson(res, 502, { error: data.error?.message || 'Chyba AI služby.' });
-                return;
+            const updated = projects.filter((item) => item.id !== id);
+            writeProjects(updated);
+            if (target.filename && target.filename === path.basename(target.filename)) {
+                const filePath = path.resolve(UPLOADS_DIR, target.filename);
+                if (filePath.startsWith(UPLOADS_DIR + path.sep)) {
+                    fs.unlink(filePath, () => {});
+                }
             }
-
-            const reply = data.content?.[0]?.text || 'Bez odpovědi.';
-            sendJson(res, 200, { message: reply });
+            sendJson(res, 200, { ok: true, id });
         } catch (error) {
-            if (error.message === 'INVALID_JSON') {
-                sendJson(res, 400, { error: 'Neplatný JSON.' });
-                return;
-            }
-            if (error.message === 'PAYLOAD_TOO_LARGE') {
-                sendJson(res, 413, { error: 'Požadavek je příliš velký.' });
-                return;
-            }
-            console.error('Chyba při AI chatu:', error);
-            sendJson(res, 500, { error: 'Nepodařilo se zpracovat AI požadavek.' });
+            console.error('Chyba při mazání položky:', error);
+            sendJson(res, 500, { error: 'Nepodařilo se smazat položku.' });
         }
         return;
     }

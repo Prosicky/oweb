@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <title>Nahrát fotky / videa — Oliver Prosický</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Oliver Prosický">
+    <meta name="theme-color" content="#0d1016">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Oliver Prosický">
+    <link rel="manifest" href="/PWA/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/PWA/icons/apple-touch-icon.png">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+    <link rel="stylesheet" href="/novy.css">
+    <link rel="stylesheet" href="/fotky/fotky.css">
+    <script src="/PWA/pwa.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/index.html" class="wordmark" aria-label="Oliver Prosický — úvod">
+                <img src="/img/logo-wordmark-dark.png" alt="Oliver Prosický" class="brand-logo" width="136" height="34">
+            </a>
+
+            <div class="header-actions">
+                <a href="/index.html#fotky" class="text-action">Nafocené projekty</a>
+                <a href="/pages/puvodni.html" class="text-action">Výběr sekcí</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap upload-main">
+        <section class="upload-hero">
+            <p class="kicker">Správa galerie</p>
+            <h1>Nahrát fotky nebo videa</h1>
+            <p class="upload-lead">
+                Soubory nahrané tady se rovnou zobrazí v záložce
+                <a href="/index.html#fotky" class="inline-link">Nafocené projekty</a>.
+                Podporované formáty: JPG, PNG, WebP, GIF, MP4, WebM, MOV a M4V (max 200 MB).
+            </p>
+        </section>
+
+        <section class="upload-card" aria-labelledby="upload-form-title">
+            <h2 id="upload-form-title">Nová položka</h2>
+
+            <form id="upload-form" class="upload-form" novalidate>
+                <div
+                    id="dropzone"
+                    class="dropzone"
+                    tabindex="0"
+                    role="button"
+                    aria-controls="media-file"
+                    aria-label="Vyber fotku nebo video, nebo soubor přetáhni sem"
+                >
+                    <input
+                        type="file"
+                        id="media-file"
+                        name="file"
+                        class="dropzone-input"
+                        accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,video/x-m4v,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.m4v"
+                        required
+                    >
+                    <div id="dropzone-empty" class="dropzone-empty">
+                        <span class="dropzone-label">Přetáhni fotku nebo video sem</span>
+                        <span class="dropzone-hint">nebo klikni pro výběr souboru z počítače / telefonu</span>
+                    </div>
+                    <div id="dropzone-preview" class="dropzone-preview" hidden></div>
+                </div>
+
+                <div class="upload-fields-grid">
+                    <div class="field">
+                        <label for="project-title">Název</label>
+                        <input
+                            type="text"
+                            id="project-title"
+                            name="title"
+                            placeholder="Např. Záběr z dronu — západ slunce"
+                            required
+                        >
+                    </div>
+                    <div class="field">
+                        <label for="project-tag">Štítek (volitelné)</label>
+                        <input
+                            type="text"
+                            id="project-tag"
+                            name="tag"
+                            placeholder="Např. Dron video, Fotka, Projekt"
+                        >
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="project-description">Popis (volitelné)</label>
+                    <textarea
+                        id="project-description"
+                        name="description"
+                        rows="3"
+                        placeholder="Krátký popis místa, projektu nebo záběru..."
+                    ></textarea>
+                </div>
+
+                <label class="checkbox-row" for="project-wide">
+                    <input type="checkbox" id="project-wide" name="wide">
+                    <span>Zobrazit kartu přes celou šířku galerie (hodí se pro hlavní video)</span>
+                </label>
+
+                <div id="upload-progress-wrap" class="progress-wrap" hidden>
+                    <div class="progress-track">
+                        <div id="upload-progress-bar" class="progress-bar"></div>
+                    </div>
+                    <span id="upload-progress-text" class="progress-text">0 %</span>
+                </div>
+
+                <div class="upload-actions">
+                    <button type="submit" id="upload-submit-btn" class="btn-submit upload-submit">
+                        Nahrát do Nafocených projektů
+                    </button>
+                    <button type="button" id="upload-reset-btn" class="btn-secondary upload-reset" hidden>
+                        Zrušit výběr
+                    </button>
+                </div>
+
+                <p id="upload-status" class="form-status" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section class="upload-list-section" aria-labelledby="uploaded-list-title">
+            <div class="band-head uploaded-head">
+                <h2 id="uploaded-list-title">Nahrané položky</h2>
+                <span id="uploaded-count" class="uploaded-count"></span>
+            </div>
+
+            <div id="uploaded-list" class="uploaded-grid"></div>
+            <p id="uploaded-empty" class="uploaded-empty" hidden>
+                Zatím tu nejsou žádné nahrané fotky ani videa.
+            </p>
+        </section>
+    </main>
+
+    <script src="/fotky/fotky.js" defer></script>
+</body>
+</html>

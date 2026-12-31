@@ -1,4 +1,4 @@
-const CACHE_NAME = 'osobniweb-static-v8';
+const CACHE_NAME = 'osobniweb-static-v9';
 
 const PRECACHE_URLS = [
     '/PWA/offline.html',
@@ -19,7 +19,7 @@ const PRECACHE_URLS = [
     '/img/git.png',
 ];
 
-const PROTECTED_PREFIXES = ['/api/', '/kucharka/', '/ukoly/', '/ai/', '/server/', '/downloads/'];
+const PROTECTED_PREFIXES = ['/api/', '/kucharka/', '/ukoly/', '/fotky/', '/server/', '/downloads/'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
