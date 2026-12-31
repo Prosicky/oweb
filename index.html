@@ -46,8 +46,8 @@
             </nav>
 
             <div class="header-actions">
-                <button type="button" id="install-pwa-btn" class="text-action" hidden>
-                    Instalovat
+                <button type="button" id="open-contact-btn" class="text-action">
+                    Kontaktovat
                 </button>
                 <button type="button" id="open-auth-btn" class="login-trigger">
                     Přihlásit se
@@ -215,6 +215,23 @@
                 <button type="button" id="auth-logout-btn" class="logout-btn">
                     ← Odhlásit se
                 </button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="contact-dialog" class="auth-dialog" closedby="any" aria-labelledby="contact-dialog-title">
+        <div class="dialog-panel">
+            <div class="dialog-header">
+                <h2 id="contact-dialog-title">Kontakt</h2>
+                <button type="button" id="close-contact-btn" class="icon-close-btn" aria-label="Zavřít">
+                    ×
+                </button>
+            </div>
+
+            <div class="dialog-form">
+                <p id="contact-email-value" class="contact-email-box">oliver.prosicky@seznam.cz</p>
+                <button type="button" id="copy-email-btn" class="btn-submit">Zkopírovat e-mail</button>
+                <p id="copy-email-status" class="form-status" role="status" aria-live="polite"></p>
             </div>
         </div>
     </dialog>

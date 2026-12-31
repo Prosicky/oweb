@@ -8,32 +8,15 @@ const authMessage = document.getElementById('auth-message');
 const authWelcome = document.getElementById('auth-welcome');
 const sectionList = document.getElementById('auth-section-list');
 const logoutBtn = document.getElementById('auth-logout-btn');
-const installBtn = document.getElementById('install-pwa-btn');
+const contactDialog = document.getElementById('contact-dialog');
+const openContactBtn = document.getElementById('open-contact-btn');
+const closeContactBtn = document.getElementById('close-contact-btn');
+const contactEmailValue = document.getElementById('contact-email-value');
+const copyEmailBtn = document.getElementById('copy-email-btn');
+const copyEmailStatus = document.getElementById('copy-email-status');
 
 let currentSession = null;
-let deferredInstallPrompt = null;
-
-// --- Standard cross-browser PWA install prompt (when offered by browser) ---
-window.addEventListener('beforeinstallprompt', (event) => {
-    event.preventDefault();
-    deferredInstallPrompt = event;
-    if (installBtn) installBtn.hidden = false;
-});
-
-if (installBtn) {
-    installBtn.addEventListener('click', async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        installBtn.hidden = true;
-    });
-}
-
-window.addEventListener('appinstalled', () => {
-    deferredInstallPrompt = null;
-    if (installBtn) installBtn.hidden = true;
-});
+let copyStatusTimer = null;
 
 // --- Top-layer exit fallback for Firefox / Safari ---
 let supportsDisplayTransition;
@@ -56,45 +39,127 @@ function supportsTopLayerExit() {
     return window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay();
 }
 
-async function closeAuthDialog() {
-    if (!dialog || !dialog.open) return;
+async function closeDialog(target) {
+    if (!target || !target.open) return;
     if (!supportsTopLayerExit()) {
-        dialog.setAttribute('data-closing', '');
-        const animations = dialog.getAnimations({ subtree: true });
+        target.setAttribute('data-closing', '');
+        const animations = target.getAnimations({ subtree: true });
         if (animations.length > 0) {
             await Promise.race([
                 Promise.allSettled(animations.map((a) => a.finished)),
                 new Promise((resolve) => setTimeout(resolve, 600)),
             ]);
         }
-        if (!dialog.hasAttribute('data-closing')) return;
-        dialog.removeAttribute('data-closing');
+        if (!target.hasAttribute('data-closing')) return;
+        target.removeAttribute('data-closing');
     }
-    dialog.close();
+    target.close();
 }
 
-if (dialog) {
+function setupDialogDismiss(target) {
+    if (!target) return;
     // Route Esc and native light-dismiss through animated close helper
-    dialog.addEventListener('cancel', (event) => {
+    target.addEventListener('cancel', (event) => {
         event.preventDefault();
-        closeAuthDialog();
+        closeDialog(target);
     });
 
     // Fallback for browsers without <dialog closedby="any"> (e.g. Safari)
     if (!('closedBy' in HTMLDialogElement.prototype)) {
-        dialog.addEventListener('click', (event) => {
-            if (event.target !== dialog) return;
-            const rect = dialog.getBoundingClientRect();
+        target.addEventListener('click', (event) => {
+            if (event.target !== target) return;
+            const rect = target.getBoundingClientRect();
             const isInside =
                 rect.top <= event.clientY &&
                 event.clientY <= rect.top + rect.height &&
                 rect.left <= event.clientX &&
                 event.clientX <= rect.left + rect.width;
             if (!isInside) {
-                closeAuthDialog();
+                closeDialog(target);
             }
         });
     }
+}
+
+setupDialogDismiss(dialog);
+setupDialogDismiss(contactDialog);
+
+function resetCopyStatus() {
+    if (copyStatusTimer) {
+        clearTimeout(copyStatusTimer);
+        copyStatusTimer = null;
+    }
+    if (copyEmailStatus) {
+        copyEmailStatus.textContent = '';
+        copyEmailStatus.className = 'form-status';
+    }
+}
+
+function openContactDialog() {
+    if (!contactDialog) return;
+    resetCopyStatus();
+    if (!contactDialog.open) {
+        contactDialog.showModal();
+    }
+    if (copyEmailBtn) {
+        copyEmailBtn.focus();
+    }
+}
+
+async function copyEmail() {
+    const email = contactEmailValue ? contactEmailValue.textContent.trim() : '';
+    if (!email) return;
+
+    resetCopyStatus();
+
+    let copied = false;
+    if (navigator.clipboard?.writeText) {
+        try {
+            await navigator.clipboard.writeText(email);
+            copied = true;
+        } catch {
+            // Fallback below
+        }
+    }
+
+    if (!copied) {
+        const temp = document.createElement('textarea');
+        temp.value = email;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        (contactDialog || document.body).appendChild(temp);
+        temp.select();
+        try {
+            copied = document.execCommand('copy');
+        } catch {
+            copied = false;
+        }
+        temp.remove();
+    }
+
+    if (!copyEmailStatus) return;
+
+    if (copied) {
+        copyEmailStatus.textContent = 'E-mail zkopírován.';
+        copyEmailStatus.className = 'form-status info centered';
+        copyStatusTimer = setTimeout(() => {
+            resetCopyStatus();
+        }, 2500);
+    } else {
+        copyEmailStatus.textContent = 'Nepodařilo se zkopírovat automaticky, označ e-mail a stiskni Ctrl+C.';
+        copyEmailStatus.className = 'form-status error';
+    }
+}
+
+if (openContactBtn) {
+    openContactBtn.addEventListener('click', openContactDialog);
+}
+if (closeContactBtn) {
+    closeContactBtn.addEventListener('click', () => closeDialog(contactDialog));
+}
+if (copyEmailBtn) {
+    copyEmailBtn.addEventListener('click', copyEmail);
 }
 
 function showLoginView() {
@@ -169,7 +234,7 @@ document.querySelectorAll('[data-open-auth]').forEach((btn) => {
     btn.addEventListener('click', openAuthDialog);
 });
 if (closeBtn) {
-    closeBtn.addEventListener('click', closeAuthDialog);
+    closeBtn.addEventListener('click', () => closeDialog(dialog));
 }
 
 // Tichá kontrola existující session (stránka zůstává čistá, jen změní popisek tlačítka)
