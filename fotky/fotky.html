@@ -87,12 +87,13 @@
 
                 <div class="upload-fields-grid">
                     <div class="field">
-                        <label for="project-title">Název (volitelné u více souborů)</label>
+                        <label for="project-title">Název projektu (pro všechny vybrané soubory)</label>
                         <input
                             type="text"
                             id="project-title"
                             name="title"
-                            placeholder="Např. Záběr z dronu — západ slunce"
+                            placeholder="Např. Výlet u moře — západ slunce"
+                            required
                         >
                     </div>
                     <div class="field">
@@ -101,18 +102,18 @@
                             type="text"
                             id="project-tag"
                             name="tag"
-                            placeholder="Např. Dron video, Fotka, Projekt"
+                            placeholder="Např. Dron, Fotky, Video"
                         >
                     </div>
                 </div>
 
                 <div class="field">
-                    <label for="project-description">Popis (volitelné)</label>
+                    <label for="project-description">Popis pro celé album (volitelné)</label>
                     <textarea
                         id="project-description"
                         name="description"
                         rows="3"
-                        placeholder="Krátký popis místa, projektu nebo záběru..."
+                        placeholder="Jeden společný popis pro všechny fotky a videa v tomto projektu..."
                     ></textarea>
                 </div>
 
@@ -147,12 +148,33 @@
                 <span id="uploaded-count" class="uploaded-count"></span>
             </div>
 
-            <div id="uploaded-list" class="uploaded-grid"></div>
+            <div id="uploaded-list" class="album-list"></div>
             <p id="uploaded-empty" class="uploaded-empty" hidden>
                 Zatím tu nejsou žádné nahrané fotky ani videa.
             </p>
         </section>
     </main>
+
+    <dialog id="lightbox-dialog" class="lightbox-dialog" closedby="any" aria-labelledby="lightbox-title">
+        <div class="lightbox-shell">
+            <div class="lightbox-top">
+                <div class="lightbox-heading">
+                    <h2 id="lightbox-title"></h2>
+                    <span id="lightbox-counter" class="lightbox-counter"></span>
+                </div>
+                <div class="lightbox-top-actions">
+                    <button type="button" id="lightbox-delete-btn" class="btn-danger-outline">Smazat tuto položku</button>
+                    <button type="button" id="lightbox-close-btn" class="icon-close-btn" aria-label="Zavřít">×</button>
+                </div>
+            </div>
+            <div class="lightbox-stage">
+                <button type="button" id="lightbox-prev-btn" class="lightbox-nav lightbox-prev" aria-label="Předchozí">‹</button>
+                <div id="lightbox-media" class="lightbox-media"></div>
+                <button type="button" id="lightbox-next-btn" class="lightbox-nav lightbox-next" aria-label="Další">›</button>
+            </div>
+            <p id="lightbox-desc" class="lightbox-desc"></p>
+        </div>
+    </dialog>
 
     <script src="/fotky/fotky.js" defer></script>
 </body>

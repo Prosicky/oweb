@@ -312,6 +312,24 @@
         </div>
     </dialog>
 
+    <dialog id="gallery-lightbox" class="lightbox-dialog" closedby="any" aria-labelledby="gallery-lightbox-title">
+        <div class="lightbox-shell">
+            <div class="lightbox-top">
+                <div class="lightbox-heading">
+                    <h2 id="gallery-lightbox-title"></h2>
+                    <span id="gallery-lightbox-counter" class="lightbox-counter"></span>
+                </div>
+                <button type="button" id="gallery-lightbox-close" class="icon-close-btn" aria-label="Zavřít">×</button>
+            </div>
+            <div class="lightbox-stage">
+                <button type="button" id="gallery-lightbox-prev" class="lightbox-nav lightbox-prev" aria-label="Předchozí">‹</button>
+                <div id="gallery-lightbox-media" class="lightbox-media"></div>
+                <button type="button" id="gallery-lightbox-next" class="lightbox-nav lightbox-next" aria-label="Další">›</button>
+            </div>
+            <p id="gallery-lightbox-desc" class="lightbox-desc"></p>
+        </div>
+    </dialog>
+
     <script src="/novy.js" defer></script>
 </body>
 </html>

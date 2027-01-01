@@ -37,29 +37,33 @@ async function isWebFriendly(filePath) {
 function createVideoOptimizer({ uploadsDir, readProjects, writeProjects }) {
     let queue = Promise.resolve();
 
-    function updateProject(id, changes) {
+    function findItem(projects, id) {
+        return projects.flatMap((project) => project.items).find((item) => item.id === id);
+    }
+
+    function updateItem(id, changes) {
         const projects = readProjects();
-        const project = projects.find((item) => item.id === id);
-        if (!project) return false;
-        Object.assign(project, changes);
+        const item = findItem(projects, id);
+        if (!item) return false;
+        Object.assign(item, changes);
         writeProjects(projects);
         return true;
     }
 
     async function optimize(id) {
-        const project = readProjects().find((item) => item.id === id);
-        if (!project || project.kind !== 'video' || project.optimized) return;
+        const item = findItem(readProjects(), id);
+        if (!item || item.kind !== 'video' || item.optimized) return;
 
-        const source = path.join(uploadsDir, path.basename(project.filename));
+        const source = path.join(uploadsDir, path.basename(item.filename));
         if (await isWebFriendly(source)) {
-            updateProject(id, { optimized: true });
+            updateItem(id, { optimized: true });
             return;
         }
 
         const webFilename = `${id}.web.mp4`;
         const target = path.join(uploadsDir, webFilename);
         const partial = path.join(uploadsDir, `${id}.part.mp4`);
-        console.log(`Zpracovávám video ${project.filename}…`);
+        console.log(`Zpracovávám video ${item.filename}…`);
         try {
             await run('ffmpeg', [
                 '-y', '-v', 'error', '-i', source,
@@ -76,7 +80,7 @@ function createVideoOptimizer({ uploadsDir, readProjects, writeProjects }) {
             fs.rmSync(partial, { force: true });
         }
 
-        const saved = updateProject(id, {
+        const saved = updateItem(id, {
             optimized: true,
             webFilename,
             mimeType: 'video/mp4',
