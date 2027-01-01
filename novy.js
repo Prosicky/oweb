@@ -307,16 +307,137 @@ async function checkSession() {
 
 checkSession();
 
+const heroMediaStage = document.getElementById('hero-media-stage');
+const heroPlaceholder = document.getElementById('hero-drone-placeholder');
 const fotkyGallery = document.getElementById('fotky-gallery');
 
+const HERO_IMAGE_DURATION_MS = 6000;
+const HERO_VIDEO_FALLBACK_MS = 20000;
+
+let heroSlides = [];
+let heroIndex = 0;
+let heroTimer = null;
+let heroReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+function clearHeroTimer() {
+    if (heroTimer) {
+        clearTimeout(heroTimer);
+        heroTimer = null;
+    }
+}
+
+function scheduleNextHeroSlide(delayMs) {
+    clearHeroTimer();
+    if (heroSlides.length <= 1 || document.hidden || heroReducedMotion) return;
+    heroTimer = setTimeout(() => {
+        showHeroSlide((heroIndex + 1) % heroSlides.length);
+    }, delayMs);
+}
+
+function showHeroSlide(nextIndex) {
+    if (heroSlides.length === 0) return;
+    clearHeroTimer();
+
+    const prevSlide = heroSlides[heroIndex];
+    if (prevSlide && prevSlide !== heroSlides[nextIndex]) {
+        prevSlide.classList.remove('is-active');
+        if (prevSlide.tagName === 'VIDEO') {
+            prevSlide.pause();
+        }
+    }
+
+    heroIndex = nextIndex;
+    const currentSlide = heroSlides[heroIndex];
+    currentSlide.classList.add('is-active');
+
+    if (currentSlide.tagName === 'VIDEO') {
+        currentSlide.loop = heroSlides.length === 1;
+        try {
+            currentSlide.currentTime = 0;
+        } catch {
+            // Video ještě není připravené
+        }
+        const playPromise = currentSlide.play?.();
+        if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+                // Autoplay zablokován — po chvíli přejdi dál
+                scheduleNextHeroSlide(HERO_IMAGE_DURATION_MS);
+            });
+        }
+        if (heroSlides.length > 1) {
+            scheduleNextHeroSlide(HERO_VIDEO_FALLBACK_MS);
+        }
+    } else {
+        scheduleNextHeroSlide(HERO_IMAGE_DURATION_MS);
+    }
+}
+
+function startHeroSlideshow(items) {
+    if (!heroMediaStage || !Array.isArray(items) || items.length === 0) return;
+
+    clearHeroTimer();
+    heroMediaStage.replaceChildren();
+    heroSlides = [];
+    heroIndex = 0;
+
+    items.forEach((item) => {
+        let el;
+        if (item.kind === 'video') {
+            el = document.createElement('video');
+            el.src = item.url;
+            el.muted = true;
+            el.playsInline = true;
+            el.preload = 'metadata';
+            el.addEventListener('ended', () => {
+                if (heroSlides[heroIndex] === el && heroSlides.length > 1 && !document.hidden) {
+                    showHeroSlide((heroIndex + 1) % heroSlides.length);
+                }
+            });
+        } else {
+            el = document.createElement('img');
+            el.src = item.url;
+            el.alt = '';
+            el.decoding = 'async';
+        }
+        el.className = 'hero-media-slide';
+        heroMediaStage.appendChild(el);
+        heroSlides.push(el);
+    });
+
+    if (heroPlaceholder) heroPlaceholder.hidden = true;
+    heroMediaStage.hidden = false;
+    showHeroSlide(0);
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (heroSlides.length === 0) return;
+    const currentSlide = heroSlides[heroIndex];
+    if (document.hidden) {
+        clearHeroTimer();
+        if (currentSlide?.tagName === 'VIDEO') {
+            currentSlide.pause();
+        }
+    } else if (currentSlide) {
+        if (currentSlide.tagName === 'VIDEO') {
+            currentSlide.play?.().catch(() => {});
+            scheduleNextHeroSlide(HERO_VIDEO_FALLBACK_MS);
+        } else {
+            scheduleNextHeroSlide(HERO_IMAGE_DURATION_MS);
+        }
+    }
+});
+
 async function loadFotkyGallery() {
-    if (!fotkyGallery) return;
+    if (!fotkyGallery && !heroMediaStage) return;
     try {
         const response = await fetch('/api/projects', { cache: 'no-store' });
         if (!response.ok) return;
         const items = await response.json();
         if (!Array.isArray(items) || items.length === 0) return;
 
+        startHeroSlideshow(items);
+
+        if (!fotkyGallery) return;
         fotkyGallery.replaceChildren();
         items.forEach((item) => {
             const card = document.createElement('article');

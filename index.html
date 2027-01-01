@@ -61,13 +61,8 @@
         <section class="hero view-panel" data-view="uvod" aria-labelledby="heading-uvod">
             <!-- Náhledová vrstva v pozadí připravená pro budoucí video nebo fotky z dronu -->
             <div class="hero-media-bg" aria-hidden="true">
-                <!-- Jakmile budeš mít video z dronu, nahraj ho např. do /img/dron.mp4 a odkomentuj řádek níže: -->
-                <!--
-                <video class="hero-drone-video" autoplay muted loop playsinline preload="metadata" poster="/img/dron-poster.jpg">
-                    <source src="/img/dron.mp4" type="video/mp4">
-                </video>
-                -->
-                <div class="hero-drone-placeholder">
+                <div id="hero-media-stage" class="hero-media-stage" hidden></div>
+                <div id="hero-drone-placeholder" class="hero-drone-placeholder">
                     <span class="drone-frame-corner drone-frame-tl"></span>
                     <span class="drone-frame-corner drone-frame-tr"></span>
                     <span class="drone-frame-corner drone-frame-bl"></span>
