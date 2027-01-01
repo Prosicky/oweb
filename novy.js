@@ -309,6 +309,8 @@ checkSession();
 
 const heroMediaStage = document.getElementById('hero-media-stage');
 const heroPlaceholder = document.getElementById('hero-drone-placeholder');
+const heroProgress = document.getElementById('hero-progress');
+const heroProgressBar = document.getElementById('hero-progress-bar');
 const fotkyGallery = document.getElementById('fotky-gallery');
 
 const HERO_IMAGE_DURATION_MS = 6000;
@@ -319,6 +321,39 @@ let heroIndex = 0;
 let heroTimer = null;
 let heroReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+function resetHeroProgress() {
+    if (!heroProgressBar) return;
+    heroProgressBar.style.transition = 'none';
+    heroProgressBar.style.width = '0%';
+}
+
+function animateHeroProgress(durationMs) {
+    if (!heroProgress || !heroProgressBar) return;
+    if (heroSlides.length <= 1 || document.hidden || heroReducedMotion) {
+        heroProgress.hidden = true;
+        resetHeroProgress();
+        return;
+    }
+    heroProgress.hidden = false;
+    resetHeroProgress();
+    void heroProgressBar.offsetWidth;
+    heroProgressBar.style.transition = `width ${durationMs}ms linear`;
+    heroProgressBar.style.width = '100%';
+}
+
+function updateHeroVideoProgress(video) {
+    if (!heroProgress || !heroProgressBar) return;
+    if (heroSlides.length <= 1 || document.hidden || heroReducedMotion) {
+        heroProgress.hidden = true;
+        return;
+    }
+    if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
+    heroProgress.hidden = false;
+    const pct = Math.max(0, Math.min(100, (video.currentTime / video.duration) * 100));
+    heroProgressBar.style.transition = 'width 120ms linear';
+    heroProgressBar.style.width = `${pct}%`;
+}
+
 function clearHeroTimer() {
     if (heroTimer) {
         clearTimeout(heroTimer);
@@ -328,7 +363,10 @@ function clearHeroTimer() {
 
 function scheduleNextHeroSlide(delayMs) {
     clearHeroTimer();
-    if (heroSlides.length <= 1 || document.hidden || heroReducedMotion) return;
+    if (heroSlides.length <= 1 || document.hidden || heroReducedMotion) {
+        if (heroProgress) heroProgress.hidden = true;
+        return;
+    }
     heroTimer = setTimeout(() => {
         showHeroSlide((heroIndex + 1) % heroSlides.length);
     }, delayMs);
@@ -357,10 +395,13 @@ function showHeroSlide(nextIndex) {
         } catch {
             // Video ještě není připravené
         }
+        resetHeroProgress();
+        if (heroProgress) heroProgress.hidden = heroSlides.length <= 1 || heroReducedMotion;
         const playPromise = currentSlide.play?.();
         if (playPromise && typeof playPromise.catch === 'function') {
             playPromise.catch(() => {
                 // Autoplay zablokován — po chvíli přejdi dál
+                animateHeroProgress(HERO_IMAGE_DURATION_MS);
                 scheduleNextHeroSlide(HERO_IMAGE_DURATION_MS);
             });
         }
@@ -368,6 +409,7 @@ function showHeroSlide(nextIndex) {
             scheduleNextHeroSlide(HERO_VIDEO_FALLBACK_MS);
         }
     } else {
+        animateHeroProgress(HERO_IMAGE_DURATION_MS);
         scheduleNextHeroSlide(HERO_IMAGE_DURATION_MS);
     }
 }
@@ -388,6 +430,11 @@ function startHeroSlideshow(items) {
             el.muted = true;
             el.playsInline = true;
             el.preload = 'metadata';
+            el.addEventListener('timeupdate', () => {
+                if (heroSlides[heroIndex] === el) {
+                    updateHeroVideoProgress(el);
+                }
+            });
             el.addEventListener('ended', () => {
                 if (heroSlides[heroIndex] === el && heroSlides.length > 1 && !document.hidden) {
                     showHeroSlide((heroIndex + 1) % heroSlides.length);
@@ -414,14 +461,17 @@ document.addEventListener('visibilitychange', () => {
     const currentSlide = heroSlides[heroIndex];
     if (document.hidden) {
         clearHeroTimer();
+        resetHeroProgress();
         if (currentSlide?.tagName === 'VIDEO') {
             currentSlide.pause();
         }
     } else if (currentSlide) {
         if (currentSlide.tagName === 'VIDEO') {
             currentSlide.play?.().catch(() => {});
+            updateHeroVideoProgress(currentSlide);
             scheduleNextHeroSlide(HERO_VIDEO_FALLBACK_MS);
         } else {
+            animateHeroProgress(HERO_IMAGE_DURATION_MS);
             scheduleNextHeroSlide(HERO_IMAGE_DURATION_MS);
         }
     }
