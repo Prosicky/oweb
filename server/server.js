@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { createVideoOptimizer } = require('./video');
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -322,6 +323,39 @@ function writeProjects(projects) {
     fs.mkdirSync(path.dirname(PROJECTS_DATA_FILE), { recursive: true });
     fs.writeFileSync(PROJECTS_DATA_FILE, JSON.stringify(projects, null, 2) + '\n', 'utf-8');
 }
+
+// Helper pro normalizaci starších jednopolozkových záznamů do formátu alba (items[])
+const normalizeProject = (proj) => {
+    if (Array.isArray(proj.items)) {
+        return proj;
+    }
+    return {
+        id: proj.id,
+        title: proj.title || 'Bez názvu',
+        description: proj.description || '',
+        tag: proj.tag || (proj.kind === 'video' ? 'Video' : 'Fotka'),
+        wide: Boolean(proj.wide),
+        createdBy: proj.createdBy || '',
+        createdAt: proj.createdAt || Date.now(),
+        items: proj.url
+            ? [{
+                id: proj.id,
+                kind: proj.kind || 'image',
+                mimeType: proj.mimeType || '',
+                filename: proj.filename || '',
+                originalName: proj.originalName || proj.filename || '',
+                size: proj.size || 0,
+                url: proj.url,
+            }]
+            : [],
+    };
+};
+
+const videoOptimizer = createVideoOptimizer({
+    uploadsDir: UPLOADS_DIR,
+    readProjects: () => readProjects().map(normalizeProject),
+    writeProjects,
+});
 
 function decodeHeaderValue(value) {
     if (typeof value !== 'string') return '';
@@ -983,39 +1017,18 @@ const server = http.createServer(async (req, res) => {
         return;
     }
 
-    // Helper pro normalizaci starších jednopolozkových záznamů do formátu alba (items[])
-    const normalizeProject = (proj) => {
-        if (Array.isArray(proj.items)) {
-            return proj;
-        }
-        return {
-            id: proj.id,
-            title: proj.title || 'Bez názvu',
-            description: proj.description || '',
-            tag: proj.tag || (proj.kind === 'video' ? 'Video' : 'Fotka'),
-            wide: Boolean(proj.wide),
-            createdBy: proj.createdBy || '',
-            createdAt: proj.createdAt || Date.now(),
-            items: proj.url
-                ? [{
-                    id: proj.id,
-                    kind: proj.kind || 'image',
-                    mimeType: proj.mimeType || '',
-                    filename: proj.filename || '',
-                    originalName: proj.originalName || proj.filename || '',
-                    size: proj.size || 0,
-                    url: proj.url,
-                }]
-                : [],
-        };
-    };
-
     const unlinkUploadFile = (filename) => {
         if (!filename || filename !== path.basename(filename)) return;
         const filePath = path.resolve(UPLOADS_DIR, filename);
         if (filePath.startsWith(UPLOADS_DIR + path.sep)) {
             fs.unlink(filePath, () => {});
         }
+    };
+
+    // Originál i webová kopie videa
+    const unlinkMediaFiles = (mediaItem) => {
+        unlinkUploadFile(mediaItem.filename);
+        unlinkUploadFile(mediaItem.webFilename);
     };
 
     const receiveMediaUpload = (req, res, onComplete) => {
@@ -1163,6 +1176,7 @@ const server = http.createServer(async (req, res) => {
                 project.items.push(mediaItem);
                 writeProjects(projects);
                 sendJson(res, 201, project);
+                if (mediaItem.kind === 'video') videoOptimizer.enqueue(mediaItem.id);
             } catch (error) {
                 console.error('Chyba při přidávání položky do projektu:', error);
                 cleanupFile();
@@ -1207,6 +1221,7 @@ const server = http.createServer(async (req, res) => {
                 projects.push(newProject);
                 writeProjects(projects);
                 sendJson(res, 201, newProject);
+                if (mediaItem.kind === 'video') videoOptimizer.enqueue(mediaItem.id);
             } catch (error) {
                 console.error('Chyba při ukládání metadat:', error);
                 cleanupFile();
@@ -1244,7 +1259,7 @@ const server = http.createServer(async (req, res) => {
                 projects.splice(projectIndex, 1);
             }
             writeProjects(projects);
-            unlinkUploadFile(item.filename);
+            unlinkMediaFiles(item);
             sendJson(res, 200, { ok: true, projectId, itemId, removedProject: project.items.length === 0 });
         } catch (error) {
             console.error('Chyba při mazání položky:', error);
@@ -1274,7 +1289,7 @@ const server = http.createServer(async (req, res) => {
             }
             const updated = projects.filter((item) => item.id !== id);
             writeProjects(updated);
-            target.items.forEach((mediaItem) => unlinkUploadFile(mediaItem.filename));
+            target.items.forEach(unlinkMediaFiles);
             sendJson(res, 200, { ok: true, id });
         } catch (error) {
             console.error('Chyba při mazání projektu:', error);
@@ -1309,4 +1324,10 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
     console.log(`Server běží na http://localhost:${PORT}`);
+    // Dříve nahraná videa, která ještě nemají webovou verzi
+    readProjects()
+        .map(normalizeProject)
+        .flatMap((project) => project.items)
+        .filter((item) => item.kind === 'video' && !item.optimized)
+        .forEach((item) => videoOptimizer.enqueue(item.id));
 });
