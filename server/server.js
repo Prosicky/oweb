@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { createVideoOptimizer } = require('./video');
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -322,6 +323,12 @@ function writeProjects(projects) {
     fs.mkdirSync(path.dirname(PROJECTS_DATA_FILE), { recursive: true });
     fs.writeFileSync(PROJECTS_DATA_FILE, JSON.stringify(projects, null, 2) + '\n', 'utf-8');
 }
+
+const videoOptimizer = createVideoOptimizer({
+    uploadsDir: UPLOADS_DIR,
+    readProjects,
+    writeProjects,
+});
 
 function decodeHeaderValue(value) {
     if (typeof value !== 'string') return '';
@@ -1118,6 +1125,7 @@ const server = http.createServer(async (req, res) => {
                 projects.push(newProject);
                 writeProjects(projects);
                 sendJson(res, 201, newProject);
+                if (kind === 'video') videoOptimizer.enqueue(id);
             } catch (error) {
                 console.error('Chyba při ukládání metadat:', error);
                 cleanupFile();
@@ -1150,8 +1158,9 @@ const server = http.createServer(async (req, res) => {
             }
             const updated = projects.filter((item) => item.id !== id);
             writeProjects(updated);
-            if (target.filename && target.filename === path.basename(target.filename)) {
-                const filePath = path.resolve(UPLOADS_DIR, target.filename);
+            for (const name of [target.filename, target.webFilename]) {
+                if (!name || name !== path.basename(name)) continue;
+                const filePath = path.resolve(UPLOADS_DIR, name);
                 if (filePath.startsWith(UPLOADS_DIR + path.sep)) {
                     fs.unlink(filePath, () => {});
                 }
@@ -1190,4 +1199,8 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
     console.log(`Server běží na http://localhost:${PORT}`);
+    // Dříve nahraná videa, která ještě nemají webovou verzi
+    readProjects()
+        .filter((item) => item.kind === 'video' && !item.optimized)
+        .forEach((item) => videoOptimizer.enqueue(item.id));
 });
