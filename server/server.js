@@ -983,45 +983,44 @@ const server = http.createServer(async (req, res) => {
         return;
     }
 
-    // GET /api/projects - veřejný seznam nahraných fotek a videí pro záložku Nafocené projekty
-    if (req.method === 'GET' && pathname === '/api/projects') {
-        try {
-            const projects = readProjects().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            sendJson(res, 200, projects);
-        } catch (error) {
-            console.error('Chyba při čtení nafocených projektů:', error);
-            sendJson(res, 500, { error: 'Nepodařilo se načíst nafocené projekty.' });
+    // Helper pro normalizaci starších jednopolozkových záznamů do formátu alba (items[])
+    const normalizeProject = (proj) => {
+        if (Array.isArray(proj.items)) {
+            return proj;
         }
-        return;
-    }
+        return {
+            id: proj.id,
+            title: proj.title || 'Bez názvu',
+            description: proj.description || '',
+            tag: proj.tag || (proj.kind === 'video' ? 'Video' : 'Fotka'),
+            wide: Boolean(proj.wide),
+            createdBy: proj.createdBy || '',
+            createdAt: proj.createdAt || Date.now(),
+            items: proj.url
+                ? [{
+                    id: proj.id,
+                    kind: proj.kind || 'image',
+                    mimeType: proj.mimeType || '',
+                    filename: proj.filename || '',
+                    originalName: proj.originalName || proj.filename || '',
+                    size: proj.size || 0,
+                    url: proj.url,
+                }]
+                : [],
+        };
+    };
 
-    // GET /api/uploads/:filename - veřejné servírování nahraných fotek a videí (s podporou Range)
-    if (req.method === 'GET' && pathname.startsWith('/api/uploads/')) {
-        const rawFilename = pathname.slice('/api/uploads/'.length);
-        serveUploadedMedia(req, res, rawFilename);
-        return;
-    }
-
-    // POST /api/projects - nahrání nové fotky nebo videa (pouze pro přihlášené s přístupem 'fotky')
-    if (req.method === 'POST' && pathname === '/api/projects') {
-        const session = getSession(req);
-        if (!session || !userHasAccess(session, 'fotky')) {
-            sendJson(res, 401, { error: 'Pro nahrávání fotek a videí se nejdřív přihlas.' });
-            return;
+    const unlinkUploadFile = (filename) => {
+        if (!filename || filename !== path.basename(filename)) return;
+        const filePath = path.resolve(UPLOADS_DIR, filename);
+        if (filePath.startsWith(UPLOADS_DIR + path.sep)) {
+            fs.unlink(filePath, () => {});
         }
+    };
 
-        const title = decodeHeaderValue(req.headers['x-title']);
-        const description = decodeHeaderValue(req.headers['x-description']);
-        const tagHeader = decodeHeaderValue(req.headers['x-tag']);
+    const receiveMediaUpload = (req, res, onComplete) => {
         const originalName = decodeHeaderValue(req.headers['x-filename']);
-        const wide = req.headers['x-wide'] === '1' || req.headers['x-wide'] === 'true';
         const contentType = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
-
-        if (!title) {
-            sendJson(res, 400, { error: 'Vyplň prosím název.' });
-            req.resume();
-            return;
-        }
 
         const mimeInfo = ALLOWED_MEDIA_MIME.get(contentType);
         const origExt = path.extname(originalName).toLowerCase();
@@ -1044,8 +1043,8 @@ const server = http.createServer(async (req, res) => {
         }
 
         ensureUploadsDir();
-        const id = crypto.randomUUID();
-        const filename = `${id}${ext}`;
+        const itemId = crypto.randomUUID();
+        const filename = `${itemId}${ext}`;
         const targetPath = path.join(UPLOADS_DIR, filename);
 
         let receivedBytes = 0;
@@ -1098,21 +1097,111 @@ const server = http.createServer(async (req, res) => {
                 return;
             }
             finished = true;
-            try {
-                const newProject = {
-                    id,
-                    title,
-                    description,
-                    tag: tagHeader || (kind === 'video' ? 'Video' : 'Fotka'),
+            onComplete(
+                {
+                    id: itemId,
                     kind,
                     mimeType: storedMime,
                     filename,
                     originalName: originalName || filename,
                     size: receivedBytes,
                     url: `/api/uploads/${encodeURIComponent(filename)}`,
+                },
+                cleanupFile
+            );
+        });
+
+        req.pipe(writeStream);
+    };
+
+    // GET /api/projects - veřejný seznam nahraných alb (fotek a videí) pro záložku Nafocené projekty
+    if (req.method === 'GET' && pathname === '/api/projects') {
+        try {
+            const projects = readProjects()
+                .map(normalizeProject)
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            sendJson(res, 200, projects);
+        } catch (error) {
+            console.error('Chyba při čtení nafocených projektů:', error);
+            sendJson(res, 500, { error: 'Nepodařilo se načíst nafocené projekty.' });
+        }
+        return;
+    }
+
+    // GET /api/uploads/:filename - veřejné servírování nahraných fotek a videí (s podporou Range)
+    if (req.method === 'GET' && pathname.startsWith('/api/uploads/')) {
+        const rawFilename = pathname.slice('/api/uploads/'.length);
+        serveUploadedMedia(req, res, rawFilename);
+        return;
+    }
+
+    // POST /api/projects/:id/items - přidání další fotky/videa do existujícího projektu (alba)
+    const addItemMatch = req.method === 'POST' && pathname.match(/^\/api\/projects\/([^/]+)\/items$/);
+    if (addItemMatch) {
+        const session = getSession(req);
+        if (!session || !userHasAccess(session, 'fotky')) {
+            sendJson(res, 401, { error: 'Pro nahrávání fotek a videí se nejdřív přihlas.' });
+            return;
+        }
+        const projectId = decodeURIComponent(addItemMatch[1]);
+        const projectsBefore = readProjects();
+        if (!projectsBefore.some((p) => p.id === projectId)) {
+            sendJson(res, 404, { error: 'Projekt nenalezen.' });
+            req.resume();
+            return;
+        }
+
+        receiveMediaUpload(req, res, (mediaItem, cleanupFile) => {
+            try {
+                const projects = readProjects().map(normalizeProject);
+                const project = projects.find((p) => p.id === projectId);
+                if (!project) {
+                    cleanupFile();
+                    sendJson(res, 404, { error: 'Projekt nenalezen.' });
+                    return;
+                }
+                project.items.push(mediaItem);
+                writeProjects(projects);
+                sendJson(res, 201, project);
+            } catch (error) {
+                console.error('Chyba při přidávání položky do projektu:', error);
+                cleanupFile();
+                sendJson(res, 500, { error: 'Nepodařilo se přidat soubor do projektu.' });
+            }
+        });
+        return;
+    }
+
+    // POST /api/projects - vytvoření nového projektu (alba) s první fotkou nebo videem
+    if (req.method === 'POST' && pathname === '/api/projects') {
+        const session = getSession(req);
+        if (!session || !userHasAccess(session, 'fotky')) {
+            sendJson(res, 401, { error: 'Pro nahrávání fotek a videí se nejdřív přihlas.' });
+            return;
+        }
+
+        const title = decodeHeaderValue(req.headers['x-title']);
+        const description = decodeHeaderValue(req.headers['x-description']);
+        const tagHeader = decodeHeaderValue(req.headers['x-tag']);
+        const wide = req.headers['x-wide'] === '1' || req.headers['x-wide'] === 'true';
+
+        if (!title) {
+            sendJson(res, 400, { error: 'Vyplň prosím název projektu.' });
+            req.resume();
+            return;
+        }
+
+        receiveMediaUpload(req, res, (mediaItem, cleanupFile) => {
+            try {
+                const newProject = {
+                    id: crypto.randomUUID(),
+                    title,
+                    description,
+                    tag: tagHeader || (mediaItem.kind === 'video' ? 'Video' : 'Fotky'),
                     wide: Boolean(wide),
                     createdBy: session.username,
                     createdAt: Date.now(),
+                    items: [mediaItem],
                 };
                 const projects = readProjects();
                 projects.push(newProject);
@@ -1124,12 +1213,47 @@ const server = http.createServer(async (req, res) => {
                 sendJson(res, 500, { error: 'Nepodařilo se uložit záznam.' });
             }
         });
-
-        req.pipe(writeStream);
         return;
     }
 
-    // DELETE /api/projects/:id - smazání nahrané fotky nebo videa
+    // DELETE /api/projects/:projectId/items/:itemId - smazání jednotlivé fotky/videa z projektu
+    const deleteItemMatch = req.method === 'DELETE' && pathname.match(/^\/api\/projects\/([^/]+)\/items\/([^/]+)$/);
+    if (deleteItemMatch) {
+        const session = getSession(req);
+        if (!session || !userHasAccess(session, 'fotky')) {
+            sendJson(res, 401, { error: 'Pro mazání fotek a videí se nejdřív přihlas.' });
+            return;
+        }
+        try {
+            const projectId = decodeURIComponent(deleteItemMatch[1]);
+            const itemId = decodeURIComponent(deleteItemMatch[2]);
+            const projects = readProjects().map(normalizeProject);
+            const projectIndex = projects.findIndex((p) => p.id === projectId);
+            if (projectIndex === -1) {
+                sendJson(res, 404, { error: 'Projekt nenalezen.' });
+                return;
+            }
+            const project = projects[projectIndex];
+            const item = project.items.find((i) => i.id === itemId);
+            if (!item) {
+                sendJson(res, 404, { error: 'Položka nenalezena.' });
+                return;
+            }
+            project.items = project.items.filter((i) => i.id !== itemId);
+            if (project.items.length === 0) {
+                projects.splice(projectIndex, 1);
+            }
+            writeProjects(projects);
+            unlinkUploadFile(item.filename);
+            sendJson(res, 200, { ok: true, projectId, itemId, removedProject: project.items.length === 0 });
+        } catch (error) {
+            console.error('Chyba při mazání položky:', error);
+            sendJson(res, 500, { error: 'Nepodařilo se smazat položku.' });
+        }
+        return;
+    }
+
+    // DELETE /api/projects/:id - smazání celého projektu (alba) i všech jeho souborů
     if (req.method === 'DELETE' && pathname.startsWith('/api/projects/')) {
         const session = getSession(req);
         if (!session || !userHasAccess(session, 'fotky')) {
@@ -1139,27 +1263,22 @@ const server = http.createServer(async (req, res) => {
         try {
             const id = decodeURIComponent(pathname.slice('/api/projects/'.length));
             if (!id) {
-                sendJson(res, 400, { error: 'Chybí ID položky.' });
+                sendJson(res, 400, { error: 'Chybí ID projektu.' });
                 return;
             }
-            const projects = readProjects();
+            const projects = readProjects().map(normalizeProject);
             const target = projects.find((item) => item.id === id);
             if (!target) {
-                sendJson(res, 404, { error: 'Položka nenalezena.' });
+                sendJson(res, 404, { error: 'Projekt nenalezen.' });
                 return;
             }
             const updated = projects.filter((item) => item.id !== id);
             writeProjects(updated);
-            if (target.filename && target.filename === path.basename(target.filename)) {
-                const filePath = path.resolve(UPLOADS_DIR, target.filename);
-                if (filePath.startsWith(UPLOADS_DIR + path.sep)) {
-                    fs.unlink(filePath, () => {});
-                }
-            }
+            target.items.forEach((mediaItem) => unlinkUploadFile(mediaItem.filename));
             sendJson(res, 200, { ok: true, id });
         } catch (error) {
-            console.error('Chyba při mazání položky:', error);
-            sendJson(res, 500, { error: 'Nepodařilo se smazat položku.' });
+            console.error('Chyba při mazání projektu:', error);
+            sendJson(res, 500, { error: 'Nepodařilo se smazat projekt.' });
         }
         return;
     }

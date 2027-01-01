@@ -427,67 +427,215 @@ document.addEventListener('visibilitychange', () => {
     }
 });
 
+const galleryLightbox = document.getElementById('gallery-lightbox');
+const galleryLightboxTitle = document.getElementById('gallery-lightbox-title');
+const galleryLightboxCounter = document.getElementById('gallery-lightbox-counter');
+const galleryLightboxMedia = document.getElementById('gallery-lightbox-media');
+const galleryLightboxDesc = document.getElementById('gallery-lightbox-desc');
+const galleryLightboxClose = document.getElementById('gallery-lightbox-close');
+const galleryLightboxPrev = document.getElementById('gallery-lightbox-prev');
+const galleryLightboxNext = document.getElementById('gallery-lightbox-next');
+
+let currentGalleryAlbum = null;
+let currentGalleryIndex = 0;
+
+function formatAlbumCount(items) {
+    const photos = items.filter((i) => i.kind !== 'video').length;
+    const videos = items.filter((i) => i.kind === 'video').length;
+    const parts = [];
+    if (photos > 0) {
+        parts.push(photos === 1 ? '1 fotka' : photos < 5 ? `${photos} fotky` : `${photos} fotek`);
+    }
+    if (videos > 0) {
+        parts.push(videos === 1 ? '1 video' : videos < 5 ? `${videos} videa` : `${videos} videí`);
+    }
+    return parts.join(' • ');
+}
+
+function renderGalleryLightbox() {
+    if (!currentGalleryAlbum?.items?.length) return;
+    const items = currentGalleryAlbum.items;
+    const item = items[currentGalleryIndex];
+
+    galleryLightboxTitle.textContent = currentGalleryAlbum.title || 'Bez názvu';
+    galleryLightboxCounter.textContent = items.length > 1 ? `${currentGalleryIndex + 1} / ${items.length}` : '';
+    galleryLightboxDesc.textContent = currentGalleryAlbum.description || '';
+    galleryLightboxPrev.hidden = items.length <= 1;
+    galleryLightboxNext.hidden = items.length <= 1;
+
+    galleryLightboxMedia.replaceChildren();
+    if (item.kind === 'video') {
+        const video = document.createElement('video');
+        video.src = item.url;
+        video.controls = true;
+        video.playsInline = true;
+        video.autoplay = true;
+        galleryLightboxMedia.appendChild(video);
+    } else {
+        const img = document.createElement('img');
+        img.src = item.url;
+        img.alt = currentGalleryAlbum.title || 'Nafocený projekt';
+        galleryLightboxMedia.appendChild(img);
+    }
+}
+
+function openGalleryLightbox(album, startIndex = 0) {
+    if (!galleryLightbox || !album?.items?.length) return;
+    currentGalleryAlbum = album;
+    currentGalleryIndex = Math.max(0, Math.min(startIndex, album.items.length - 1));
+    renderGalleryLightbox();
+    if (!galleryLightbox.open) {
+        galleryLightbox.showModal();
+    }
+}
+
+function closeGalleryLightbox() {
+    if (!galleryLightbox?.open) return;
+    const activeVideo = galleryLightboxMedia.querySelector('video');
+    if (activeVideo) activeVideo.pause();
+    galleryLightbox.close();
+}
+
+function stepGalleryLightbox(delta) {
+    if (!currentGalleryAlbum?.items?.length) return;
+    const len = currentGalleryAlbum.items.length;
+    currentGalleryIndex = (currentGalleryIndex + delta + len) % len;
+    renderGalleryLightbox();
+}
+
+if (galleryLightboxClose) galleryLightboxClose.addEventListener('click', closeGalleryLightbox);
+if (galleryLightboxPrev) galleryLightboxPrev.addEventListener('click', () => stepGalleryLightbox(-1));
+if (galleryLightboxNext) galleryLightboxNext.addEventListener('click', () => stepGalleryLightbox(1));
+
+if (galleryLightbox) {
+    galleryLightbox.addEventListener('cancel', () => {
+        const activeVideo = galleryLightboxMedia.querySelector('video');
+        if (activeVideo) activeVideo.pause();
+    });
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+        galleryLightbox.addEventListener('click', (event) => {
+            if (event.target === galleryLightbox) closeGalleryLightbox();
+        });
+    }
+    galleryLightbox.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') stepGalleryLightbox(-1);
+        if (event.key === 'ArrowRight') stepGalleryLightbox(1);
+    });
+}
+
 async function loadFotkyGallery() {
     if (!fotkyGallery && !heroMediaStage) return;
     try {
         const response = await fetch('/api/projects', { cache: 'no-store' });
         if (!response.ok) return;
-        const items = await response.json();
-        if (!Array.isArray(items) || items.length === 0) return;
+        const projects = await response.json();
+        if (!Array.isArray(projects) || projects.length === 0) return;
 
-        startHeroSlideshow(items);
+        // Normalizace pro případ starších jednopolozkových záznamů
+        const albums = projects.map((proj) => {
+            if (Array.isArray(proj.items)) return proj;
+            return {
+                id: proj.id,
+                title: proj.title || 'Bez názvu',
+                tag: proj.tag || (proj.kind === 'video' ? 'Video' : 'Fotka'),
+                description: proj.description || '',
+                items: proj.url ? [{ kind: proj.kind || 'image', url: proj.url }] : [],
+            };
+        }).filter((album) => album.items.length > 0);
+
+        if (albums.length === 0) return;
+
+        // Pro úvodní sekci zploštíme všechna média ze všech alb
+        const allMedia = albums.flatMap((album) => album.items);
+        startHeroSlideshow(allMedia);
 
         if (!fotkyGallery) return;
+        fotkyGallery.classList.add('is-albums');
         fotkyGallery.replaceChildren();
-        items.forEach((item) => {
-            const card = document.createElement('article');
-            card.className = item.wide ? 'gallery-card gallery-card-wide' : 'gallery-card';
 
-            const mediaWrap = document.createElement('div');
-            mediaWrap.className = item.kind === 'video'
-                ? 'gallery-media gallery-media-video'
-                : 'gallery-media';
+        albums.forEach((album) => {
+            const block = document.createElement('article');
+            block.className = 'gallery-album';
 
-            if (item.kind === 'video') {
-                const video = document.createElement('video');
-                video.src = item.url;
-                video.controls = true;
-                video.muted = true;
-                video.playsInline = true;
-                video.preload = 'metadata';
-                mediaWrap.appendChild(video);
-            } else {
-                const img = document.createElement('img');
-                img.src = item.url;
-                img.alt = item.title || 'Nafocený projekt';
-                img.loading = 'lazy';
-                mediaWrap.appendChild(img);
-            }
+            const head = document.createElement('div');
+            head.className = 'gallery-album-head';
 
-            const body = document.createElement('div');
-            body.className = 'gallery-body';
-
-            const meta = document.createElement('div');
-            meta.className = 'gallery-meta';
+            const titleRow = document.createElement('div');
+            titleRow.className = 'gallery-album-title-row';
 
             const heading = document.createElement('h3');
-            heading.textContent = item.title || 'Bez názvu';
+            heading.className = 'gallery-album-title';
+            heading.textContent = album.title || 'Bez názvu';
+
+            const tags = document.createElement('div');
+            tags.className = 'gallery-album-tags';
+
+            const countText = formatAlbumCount(album.items);
+            if (countText) {
+                const count = document.createElement('span');
+                count.className = 'gallery-album-count';
+                count.textContent = countText;
+                tags.appendChild(count);
+            }
 
             const tag = document.createElement('span');
             tag.className = 'ledger-tag';
-            tag.textContent = item.tag || (item.kind === 'video' ? 'Video' : 'Fotka');
+            tag.textContent = album.tag || 'Projekt';
+            tags.appendChild(tag);
 
-            meta.append(heading, tag);
-            body.appendChild(meta);
+            titleRow.append(heading, tags);
+            head.appendChild(titleRow);
 
-            if (item.description) {
+            if (album.description) {
                 const desc = document.createElement('p');
-                desc.textContent = item.description;
-                body.appendChild(desc);
+                desc.className = 'gallery-album-desc';
+                desc.textContent = album.description;
+                head.appendChild(desc);
             }
 
-            card.append(mediaWrap, body);
-            fotkyGallery.appendChild(card);
+            block.appendChild(head);
+
+            const grid = document.createElement('div');
+            grid.className = 'mosaic-grid';
+
+            album.items.forEach((item, index) => {
+                const tileBtn = document.createElement('button');
+                tileBtn.type = 'button';
+                if (album.items.length === 1) {
+                    tileBtn.className = 'mosaic-tile mosaic-tile-single';
+                } else if (index === 0 && album.items.length % 3 === 2) {
+                    tileBtn.className = 'mosaic-tile mosaic-tile-wide';
+                } else {
+                    tileBtn.className = 'mosaic-tile';
+                }
+                tileBtn.setAttribute('aria-label', `${album.title || 'Projekt'} — otevřít položku ${index + 1}`);
+
+                if (item.kind === 'video') {
+                    const video = document.createElement('video');
+                    video.src = item.url;
+                    video.muted = true;
+                    video.playsInline = true;
+                    video.preload = 'metadata';
+                    tileBtn.appendChild(video);
+
+                    const badge = document.createElement('span');
+                    badge.className = 'mosaic-video-badge';
+                    badge.textContent = '▶ VIDEO';
+                    tileBtn.appendChild(badge);
+                } else {
+                    const img = document.createElement('img');
+                    img.src = item.url;
+                    img.alt = album.title || 'Nafocený projekt';
+                    img.loading = 'lazy';
+                    tileBtn.appendChild(img);
+                }
+
+                tileBtn.addEventListener('click', () => openGalleryLightbox(album, index));
+                grid.appendChild(tileBtn);
+            });
+
+            block.appendChild(grid);
+            fotkyGallery.appendChild(block);
         });
     } catch {
         // Server nedostupný nebo offline — ponechají se zástupné karty
