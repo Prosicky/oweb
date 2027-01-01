@@ -126,12 +126,22 @@ function renderPreviewTiles() {
         mediaWrap.className = 'preview-tile-media';
 
         const media = document.createElement(entry.isVideo ? 'video' : 'img');
-        media.src = entry.url;
         if (entry.isVideo) {
             media.muted = true;
             media.playsInline = true;
-            media.preload = 'metadata';
+            media.preload = 'auto';
+            media.src = `${entry.url}#t=0.1`;
+            media.addEventListener('loadedmetadata', () => {
+                try {
+                    if (media.duration && media.currentTime < 0.05) {
+                        media.currentTime = Math.min(0.1, media.duration / 2);
+                    }
+                } catch {
+                    // Seek není podporován před načtením dat
+                }
+            }, { once: true });
         } else {
+            media.src = entry.url;
             media.alt = entry.file.name;
         }
         mediaWrap.appendChild(media);
@@ -571,10 +581,19 @@ function createAlbumBlock(project) {
 
         if (item.kind === 'video') {
             const video = document.createElement('video');
-            video.src = item.url;
             video.muted = true;
             video.playsInline = true;
-            video.preload = 'metadata';
+            video.preload = 'auto';
+            video.src = item.url.includes('#') ? item.url : `${item.url}#t=0.1`;
+            video.addEventListener('loadedmetadata', () => {
+                try {
+                    if (video.duration && video.currentTime < 0.05) {
+                        video.currentTime = Math.min(0.1, video.duration / 2);
+                    }
+                } catch {
+                    // Seek není podporován před načtením dat
+                }
+            }, { once: true });
             btn.appendChild(video);
 
             const badge = document.createElement('span');

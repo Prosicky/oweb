@@ -612,10 +612,19 @@ async function loadFotkyGallery() {
 
                 if (item.kind === 'video') {
                     const video = document.createElement('video');
-                    video.src = item.url;
                     video.muted = true;
                     video.playsInline = true;
-                    video.preload = 'metadata';
+                    video.preload = 'auto';
+                    video.src = item.url.includes('#') ? item.url : `${item.url}#t=0.1`;
+                    video.addEventListener('loadedmetadata', () => {
+                        try {
+                            if (video.duration && video.currentTime < 0.05) {
+                                video.currentTime = Math.min(0.1, video.duration / 2);
+                            }
+                        } catch {
+                            // Seek není podporován před načtením dat
+                        }
+                    }, { once: true });
                     tileBtn.appendChild(video);
 
                     const badge = document.createElement('span');
