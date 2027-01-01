@@ -2,19 +2,31 @@
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <title>Jsi offline – Oliver Prosický</title>
+    <title>Jsi offline — Oliver Prosický</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#08091b">
+    <meta name="theme-color" content="#0d1016">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-    <header>
-        <h1><img src="/img/logo-wordmark-light.png" alt="Oliver Prosický" class="header-logo" width="222" height="56"></h1>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/pages/puvodni.html" class="wordmark" aria-label="Oliver Prosický — úvod">
+                <img src="/img/logo-wordmark-dark.png" alt="Oliver Prosický" class="brand-logo" width="136" height="34">
+            </a>
+        </div>
     </header>
+
     <main class="kontakty">
         <div class="login-column">
+            <p class="kicker">Offline</p>
             <h2>Bez připojení</h2>
             <div class="login-form">
                 <p class="login-message info">
@@ -27,5 +39,12 @@
             </div>
         </div>
     </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span>© 2026 Oliver Prosický</span>
+            <a href="/pages/puvodni.html">Úvod ↑</a>
+        </div>
+    </footer>
 </body>
 </html>

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="cz">
+<html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <title>Oliver Prosický</title>
+    <title>Přihlášení — Oliver Prosický</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Oliver Prosický">
-    <meta name="theme-color" content="#08091b">
+    <meta name="theme-color" content="#0d1016">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,41 +14,64 @@
     <link rel="apple-touch-icon" href="/PWA/icons/apple-touch-icon.png">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
     <link rel="stylesheet" href="/style.css">
     <script src="/PWA/pwa.js" defer></script>
 </head>
 <body>
-<header>
-    <h1><img src="/img/logo-wordmark-light.png" alt="Oliver Prosický" class="header-logo" width="222" height="56"></h1>
-</header>
-<section class="kontakty">
-    <div class="login-column">
-        <h2>Přihlášení</h2>
-        <form id="login-form" class="login-form" novalidate>
-            <div class="form-group">
-                <label for="login-username">Jméno</label>
-                <input type="text" id="login-username" name="username" placeholder="Zadej jméno" autocomplete="username"
-                       required>
-            </div>
-            <div class="form-group">
-                <label for="login-password">Heslo</label>
-                <input type="password" id="login-password" name="password" placeholder="Zadej heslo"
-                       autocomplete="current-password" required>
-            </div>
-            <button type="submit" class="login-btn">Přihlásit se</button>
-            <p id="login-message" class="login-message" role="status" aria-live="polite"></p>
-        </form>
-        <a class="install-link web-only-link" href="/index.html?web=1">← Veřejná úvodní stránka</a>
-        <div id="section-picker" class="login-form" hidden>
-            <p id="section-picker-title" class="login-message info"></p>
-            <div id="section-list" class="section-list"></div>
-            <a id="download-link" class="login-btn secondary" href="/api/download/file"
-               download="AetherBrowser-Setup-1.6.exe">Stáhnout installer</a>
-            <button type="button" id="section-logout-btn" class="link-back-btn">← Odhlásit se</button>
-        </div>
-    </div>
-</section>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/index.html?web=1" class="wordmark" aria-label="Oliver Prosický — úvod">
+                <img src="/img/logo-wordmark-dark.png" alt="Oliver Prosický" class="brand-logo" width="136" height="34">
+            </a>
 
-<script src="/pages/index.js"></script>
+            <div class="header-actions web-only-link">
+                <a href="/index.html?web=1" class="text-action">Veřejný web</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="kontakty">
+        <div class="login-column">
+            <p class="kicker">Soukromá sekce</p>
+            <h2>Přihlášení</h2>
+            <form id="login-form" class="login-form" novalidate>
+                <div class="form-group">
+                    <label for="login-username">Jméno</label>
+                    <input type="text" id="login-username" name="username" placeholder="Zadej jméno" autocomplete="username"
+                           required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Heslo</label>
+                    <input type="password" id="login-password" name="password" placeholder="Zadej heslo"
+                           autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="login-btn">Přihlásit se</button>
+                <p id="login-message" class="login-message" role="status" aria-live="polite"></p>
+            </form>
+            <a class="install-link web-only-link" href="/index.html?web=1">← Veřejná úvodní stránka</a>
+            <div id="section-picker" class="login-form" hidden>
+                <p id="section-picker-title" class="login-message info"></p>
+                <div id="section-list" class="section-list"></div>
+                <a id="download-link" class="login-btn secondary" href="/api/download/file"
+                   download="AetherBrowser-Setup-1.6.exe">Stáhnout installer</a>
+                <button type="button" id="section-logout-btn" class="link-back-btn">← Odhlásit se</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span>© 2026 Oliver Prosický</span>
+            <a href="/index.html?web=1" class="web-only-link">Úvod ↑</a>
+        </div>
+    </footer>
+
+    <script src="/pages/index.js"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="cz">
+<html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <title>Instalační soubor</title>
+    <title>Instalační soubor — Oliver Prosický</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#08091b">
+    <meta name="theme-color" content="#0d1016">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,15 +13,32 @@
     <link rel="apple-touch-icon" href="/PWA/icons/apple-touch-icon.png">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
     <link rel="stylesheet" href="/style.css">
     <script src="/PWA/pwa.js" defer></script>
 </head>
 <body>
-    <header>
-        <h1><img src="/img/logo-wordmark-light.png" alt="Oliver Prosický" class="header-logo" width="222" height="56"></h1>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/index.html" class="wordmark" aria-label="Oliver Prosický — úvod">
+                <img src="/img/logo-wordmark-dark.png" alt="Oliver Prosický" class="brand-logo" width="136" height="34">
+            </a>
+
+            <div class="header-actions">
+                <a href="/index.html" class="text-action">Úvod</a>
+                <a href="/pages/puvodni.html" class="text-action">Výběr sekcí</a>
+            </div>
+        </div>
     </header>
-    <section class="kontakty">
+
+    <main class="kontakty">
         <div class="login-column">
+            <p class="kicker">Aether</p>
             <h2>Stažení installeru</h2>
             <div class="login-form">
                 <p id="download-instructions" class="login-message info">Pro stažení installeru se přihlas.</p>
@@ -40,9 +57,16 @@
                 <a id="download-link" class="login-btn secondary" href="/api/download/file" download="AetherBrowser-Setup-1.6.exe" hidden>Stáhnout installer</a>
                 <a class="link-back-btn" href="/index.html">← Zpět na úvodní stránku</a>
             </div>
-            <a class="install-link" href="https://github.com/Ultrahrac/Aether" target="_blank" rel="noopener noreferrer">Nainstalovat prohlížeč Aether</a>
+            <a class="install-link" href="https://github.com/Ultrahrac/Aether" target="_blank" rel="noopener noreferrer">Nainstalovat prohlížeč Aether ↗</a>
         </div>
-    </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span>© 2026 Oliver Prosický</span>
+            <a href="/index.html">Úvod ↑</a>
+        </div>
+    </footer>
 
     <script>
         const downloadForm = document.getElementById('download-form');

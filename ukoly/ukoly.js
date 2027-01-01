@@ -94,6 +94,14 @@ function createTaskCard(task, currentUser) {
     title.textContent = task.title;
     header.appendChild(title);
 
+    const completedBy = Array.isArray(task.completedBy) ? task.completedBy : [];
+    const isDone = completedBy.includes(currentUser);
+
+    const badge = document.createElement('span');
+    badge.className = 'task-status-badge' + (isDone ? ' is-done' : '');
+    badge.textContent = isDone ? 'Splněno' : 'Nesplněno';
+    header.appendChild(badge);
+
     card.appendChild(header);
 
     if (task.description) {
@@ -103,11 +111,8 @@ function createTaskCard(task, currentUser) {
         card.appendChild(desc);
     }
 
-    const completedBy = Array.isArray(task.completedBy) ? task.completedBy : [];
-    const isDone = completedBy.includes(currentUser);
-
     const status = document.createElement('p');
-    status.className = 'login-message ' + (completedBy.length ? 'info' : '');
+    status.className = 'task-status-text' + (completedBy.length ? ' is-done' : '');
     status.textContent = completedBy.length
         ? `Splnili: ${completedBy.join(', ')}`
         : 'Zatím nikdo nesplnil.';
@@ -125,25 +130,27 @@ function createTaskCard(task, currentUser) {
         visibilityText = `Vidí: ${task.selectedUser}`;
     }
 
-    const meta = document.createElement('span');
-    meta.className = 'recipe-meta';
-    meta.textContent = `Vytvořil: ${task.createdBy || '—'}`;
+    const metaRow = document.createElement('div');
+    metaRow.className = 'task-meta-row';
+
+    const authorSpan = document.createElement('span');
+    authorSpan.textContent = `Vytvořil: ${task.createdBy || '—'}`;
+    metaRow.appendChild(authorSpan);
+
     if (visibilityText) {
         const visSpan = document.createElement('span');
-        visSpan.style.fontSize = '12px';
-        visSpan.style.color = '#00eaff';
-        visSpan.style.marginLeft = '0.5rem';
+        visSpan.className = 'task-visibility';
         visSpan.textContent = visibilityText;
-        meta.appendChild(visSpan);
+        metaRow.appendChild(visSpan);
     }
-    card.appendChild(meta);
+    card.appendChild(metaRow);
 
     const actions = document.createElement('div');
-    actions.className = 'choice-grid';
+    actions.className = 'task-actions';
 
     const toggleBtn = document.createElement('button');
     toggleBtn.type = 'button';
-    toggleBtn.className = 'choice-card';
+    toggleBtn.className = 'task-action-btn' + (isDone ? ' is-done' : '');
     toggleBtn.textContent = isDone ? 'Zrušit splnění' : 'Označit jako splněné';
     toggleBtn.addEventListener('click', async () => {
         try {
@@ -168,7 +175,7 @@ function createTaskCard(task, currentUser) {
 
     const deleteBtn = document.createElement('button');
     deleteBtn.type = 'button';
-    deleteBtn.className = 'choice-card';
+    deleteBtn.className = 'recipe-delete-btn';
     deleteBtn.textContent = 'Smazat úkol';
     // Only the creator can delete the task
     const canDelete = task.createdBy === currentUser;
@@ -193,10 +200,6 @@ function createTaskCard(task, currentUser) {
             databaseMessage.className = 'login-message error';
         }
     });
-    if (!canDelete) {
-        deleteBtn.style.opacity = '0.5';
-        deleteBtn.style.cursor = 'not-allowed';
-    }
     actions.appendChild(deleteBtn);
     card.appendChild(actions);
 

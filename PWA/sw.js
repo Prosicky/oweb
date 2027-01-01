@@ -1,8 +1,9 @@
-const CACHE_NAME = 'osobniweb-static-v9';
+const CACHE_NAME = 'osobniweb-static-v10';
 
 const PRECACHE_URLS = [
     '/PWA/offline.html',
     '/style.css',
+    '/novy.css',
     '/PWA/pwa.js',
     '/PWA/manifest.webmanifest',
     '/favicon.ico',
