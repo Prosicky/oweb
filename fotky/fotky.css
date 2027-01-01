@@ -685,6 +685,43 @@
     border-color: var(--danger);
 }
 
+.btn-edit-outline {
+    padding: 0.4rem 0.78rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--accent);
+    background: transparent;
+    border: 1px solid rgba(154, 198, 195, 0.38);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-edit-outline:hover {
+    background: rgba(154, 198, 195, 0.12);
+    border-color: var(--accent);
+}
+
+.edit-dialog {
+    width: min(860px, calc(100vw - 1.5rem));
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: calc(var(--radius) + 2px);
+}
+
+.edit-form {
+    padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+/* Formulář se neroztahuje ani nemačká, posouvá se celé okno */
+.edit-form > * {
+    flex-shrink: 0;
+}
+
+.preview-tile.is-removed .preview-tile-media {
+    opacity: 0.25;
+}
+
 .uploaded-empty {
     margin: 0;
     padding: 2rem;

@@ -119,63 +119,74 @@ function renderPreviewTiles() {
             : `Nahrát album (${selectedItems.length} položek)`;
 
     selectedItems.forEach((entry) => {
-        const tile = document.createElement('div');
-        tile.className = 'preview-tile';
-
-        const mediaWrap = document.createElement('div');
-        mediaWrap.className = 'preview-tile-media';
-
-        const media = document.createElement(entry.isVideo ? 'video' : 'img');
-        if (entry.isVideo) {
-            media.muted = true;
-            media.playsInline = true;
-            media.preload = 'auto';
-            media.src = `${entry.url}#t=0.1`;
-            media.addEventListener('loadedmetadata', () => {
-                try {
-                    if (media.duration && media.currentTime < 0.05) {
-                        media.currentTime = Math.min(0.1, media.duration / 2);
-                    }
-                } catch {
-                    // Seek není podporován před načtením dat
-                }
-            }, { once: true });
-        } else {
-            media.src = entry.url;
-            media.alt = entry.file.name;
-        }
-        mediaWrap.appendChild(media);
-
-        const badge = document.createElement('span');
-        badge.className = 'preview-tile-badge';
-        badge.textContent = entry.isVideo ? 'VIDEO' : 'FOTKA';
-
-        const removeBtn = document.createElement('button');
-        removeBtn.type = 'button';
-        removeBtn.className = 'preview-tile-remove';
-        removeBtn.setAttribute('aria-label', `Odebrat ${entry.file.name}`);
-        removeBtn.textContent = '×';
-        removeBtn.addEventListener('click', () => {
-            if (isUploading) return;
-            removeQueueItem(entry.id);
-        });
-
-        const info = document.createElement('div');
-        info.className = 'preview-tile-info';
-
-        const nameEl = document.createElement('span');
-        nameEl.className = 'preview-tile-name';
-        nameEl.textContent = entry.file.name;
-        nameEl.title = entry.file.name;
-
-        const sizeEl = document.createElement('span');
-        sizeEl.className = 'preview-tile-size';
-        sizeEl.textContent = formatBytes(entry.file.size);
-
-        info.append(nameEl, sizeEl);
-        tile.append(mediaWrap, badge, removeBtn, info);
-        dropzonePreview.appendChild(tile);
+        dropzonePreview.appendChild(createPreviewTile({
+            isVideo: entry.isVideo,
+            src: entry.url,
+            name: entry.file.name,
+            size: entry.file.size,
+            onRemove: () => {
+                if (isUploading) return;
+                removeQueueItem(entry.id);
+            },
+        }));
     });
+}
+
+function createPreviewTile({ isVideo, src, name, size, removed = false, onRemove }) {
+    const tile = document.createElement('div');
+    tile.className = removed ? 'preview-tile is-removed' : 'preview-tile';
+
+    const mediaWrap = document.createElement('div');
+    mediaWrap.className = 'preview-tile-media';
+
+    const media = document.createElement(isVideo ? 'video' : 'img');
+    if (isVideo) {
+        media.muted = true;
+        media.playsInline = true;
+        media.preload = 'auto';
+        media.src = `${src}#t=0.1`;
+        media.addEventListener('loadedmetadata', () => {
+            try {
+                if (media.duration && media.currentTime < 0.05) {
+                    media.currentTime = Math.min(0.1, media.duration / 2);
+                }
+            } catch {
+                // Seek není podporován před načtením dat
+            }
+        }, { once: true });
+    } else {
+        media.src = src;
+        media.alt = name;
+    }
+    mediaWrap.appendChild(media);
+
+    const badge = document.createElement('span');
+    badge.className = 'preview-tile-badge';
+    badge.textContent = isVideo ? 'VIDEO' : 'FOTKA';
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'preview-tile-remove';
+    removeBtn.setAttribute('aria-label', removed ? `Vrátit ${name}` : `Odebrat ${name}`);
+    removeBtn.title = removed ? 'Vrátit zpět' : 'Smazat';
+    removeBtn.textContent = removed ? '↺' : '×';
+    removeBtn.addEventListener('click', onRemove);
+
+    const info = document.createElement('div');
+    info.className = 'preview-tile-info';
+
+    const nameEl = document.createElement('span');
+    nameEl.className = 'preview-tile-name';
+    nameEl.textContent = name;
+    nameEl.title = name;
+
+    const sizeEl = document.createElement('span');
+    sizeEl.className = 'preview-tile-size';
+    sizeEl.textContent = removed ? 'Smaže se po uložení' : formatBytes(size);
+
+    info.append(nameEl, sizeEl);
+    tile.append(mediaWrap, badge, removeBtn, info);
+    return tile;
 }
 
 function addFiles(fileList) {
@@ -494,6 +505,210 @@ if (lightboxDeleteBtn) {
     });
 }
 
+// --- Úprava projektu ---
+// Změny se provedou až po „Uložit změny“, „Zrušit“ je zahodí
+const editDialog = document.getElementById('edit-dialog');
+const editForm = document.getElementById('edit-form');
+const editTitleInput = document.getElementById('edit-project-title');
+const editTagInput = document.getElementById('edit-project-tag');
+const editDescInput = document.getElementById('edit-project-description');
+const editItemsEl = document.getElementById('edit-items');
+const editFilesInput = document.getElementById('edit-files');
+const editDropzone = document.getElementById('edit-dropzone');
+const editCountEl = document.getElementById('edit-count');
+const editWideInput = document.getElementById('edit-project-wide');
+const editStatusEl = document.getElementById('edit-status');
+const editSaveBtn = document.getElementById('edit-save-btn');
+const editCloseBtn = document.getElementById('edit-close-btn');
+const editCancelBtn = document.getElementById('edit-cancel-btn');
+
+let editProject = null;
+let editRemovedIds = new Set();
+let editNewFiles = [];
+let isSavingEdit = false;
+
+function setEditStatus(message, type = '') {
+    editStatusEl.textContent = message;
+    editStatusEl.className = type ? `form-status ${type}` : 'form-status';
+}
+
+function renderEditItems() {
+    editItemsEl.replaceChildren();
+    editProject.items.forEach((item) => {
+        const removed = editRemovedIds.has(item.id);
+        editItemsEl.appendChild(createPreviewTile({
+            isVideo: item.kind === 'video',
+            src: item.url,
+            name: item.originalName || item.filename || 'Soubor',
+            size: item.size,
+            removed,
+            onRemove: () => {
+                if (isSavingEdit) return;
+                if (removed) {
+                    editRemovedIds.delete(item.id);
+                } else {
+                    editRemovedIds.add(item.id);
+                }
+                renderEditItems();
+            },
+        }));
+    });
+    editNewFiles.forEach((entry) => {
+        editItemsEl.appendChild(createPreviewTile({
+            isVideo: entry.isVideo,
+            src: entry.url,
+            name: entry.file.name,
+            size: entry.file.size,
+            onRemove: () => {
+                if (isSavingEdit) return;
+                URL.revokeObjectURL(entry.url);
+                editNewFiles = editNewFiles.filter((other) => other !== entry);
+                renderEditItems();
+            },
+        }));
+    });
+    const total = editProject.items.length - editRemovedIds.size + editNewFiles.length;
+    editCountEl.textContent = `Po uložení v albu: ${total}`;
+}
+
+function addEditFiles(fileList) {
+    if (isSavingEdit) return;
+    const oversized = [];
+    Array.from(fileList || []).forEach((file) => {
+        if (file.size > MAX_BYTES) {
+            oversized.push(file.name);
+            return;
+        }
+        editNewFiles.push({
+            file,
+            url: URL.createObjectURL(file),
+            isVideo: file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(file.name),
+        });
+    });
+    editFilesInput.value = '';
+    setEditStatus(
+        oversized.length ? `Soubory přesahují 500 MB a nebyly přidány: ${oversized.join(', ')}.` : '',
+        oversized.length ? 'error' : ''
+    );
+    renderEditItems();
+}
+
+editFilesInput.addEventListener('change', () => addEditFiles(editFilesInput.files));
+editDropzone.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    editDropzone.classList.add('is-dragover');
+});
+editDropzone.addEventListener('dragleave', () => editDropzone.classList.remove('is-dragover'));
+editDropzone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    editDropzone.classList.remove('is-dragover');
+    addEditFiles(event.dataTransfer?.files);
+});
+editDropzone.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        editFilesInput.click();
+    }
+});
+editDialog.addEventListener('close', () => {
+    editNewFiles.forEach((entry) => URL.revokeObjectURL(entry.url));
+    editNewFiles = [];
+});
+
+function openEditDialog(project) {
+    editProject = { ...project, items: [...project.items] };
+    editRemovedIds = new Set();
+    editNewFiles = [];
+    editForm.reset();
+    editTitleInput.value = project.title || '';
+    editTagInput.value = project.tag || '';
+    editDescInput.value = project.description || '';
+    editWideInput.checked = Boolean(project.wide);
+    setEditStatus('');
+    renderEditItems();
+    editDialog.showModal();
+    editDialog.scrollTop = 0;
+}
+
+function closeEditDialog() {
+    if (!isSavingEdit) editDialog.close();
+}
+
+editCloseBtn.addEventListener('click', closeEditDialog);
+editCancelBtn.addEventListener('click', closeEditDialog);
+editDialog.addEventListener('cancel', (event) => {
+    if (isSavingEdit) event.preventDefault();
+});
+
+async function requestJson(url, options) {
+    const response = await fetch(url, options);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(data.error || `Chyba (HTTP ${response.status}).`);
+    }
+    return data;
+}
+
+editForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (isSavingEdit) return;
+
+    const title = editTitleInput.value.trim();
+    const files = editNewFiles.map((entry) => entry.file);
+    if (!title) {
+        setEditStatus('Vyplň prosím název projektu.', 'error');
+        return;
+    }
+    if (editProject.items.length - editRemovedIds.size + files.length === 0) {
+        setEditStatus('V projektu musí zůstat aspoň jeden soubor. Celý projekt smažeš tlačítkem „Smazat album“.', 'error');
+        return;
+    }
+
+    const base = `/api/projects/${encodeURIComponent(editProject.id)}`;
+    isSavingEdit = true;
+    editSaveBtn.disabled = true;
+    setEditStatus('Ukládám...', 'info');
+
+    try {
+        await requestJson(base, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                title,
+                tag: editTagInput.value.trim(),
+                description: editDescInput.value.trim(),
+                wide: editWideInput.checked,
+            }),
+        });
+
+        // Nejdřív nahrát nové, až pak mazat — album tak nikdy nezůstane prázdné
+        for (let i = 0; i < files.length; i += 1) {
+            const updated = await uploadFileRequest(`${base}/items`, files[i], {}, (pct) => {
+                setEditStatus(`Nahrávám ${i + 1}/${files.length} · ${Math.round(pct)} %`, 'info');
+            });
+            editProject.items.push(updated.items[updated.items.length - 1]);
+            // Už nahraný soubor se při opakovaném uložení neposílá znovu
+            URL.revokeObjectURL(editNewFiles.shift().url);
+        }
+
+        for (const itemId of Array.from(editRemovedIds)) {
+            await requestJson(`${base}/items/${encodeURIComponent(itemId)}`, { method: 'DELETE' });
+            editRemovedIds.delete(itemId);
+            editProject.items = editProject.items.filter((item) => item.id !== itemId);
+        }
+
+        editDialog.close();
+        setStatus('Změny byly uloženy.', 'info');
+    } catch (error) {
+        setEditStatus(error.message || 'Nepodařilo se uložit změny.', 'error');
+        renderEditItems();
+    } finally {
+        isSavingEdit = false;
+        editSaveBtn.disabled = false;
+        await loadProjects();
+    }
+});
+
 function createAlbumBlock(project) {
     const items = Array.isArray(project.items) ? project.items : [];
     const block = document.createElement('article');
@@ -564,7 +779,13 @@ function createAlbumBlock(project) {
         }
     });
 
-    actions.append(openLink, deleteBtn);
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'btn-edit-outline';
+    editBtn.textContent = 'Edit';
+    editBtn.addEventListener('click', () => openEditDialog(project));
+
+    actions.append(openLink, editBtn, deleteBtn);
     header.append(info, actions);
     block.appendChild(header);
 
