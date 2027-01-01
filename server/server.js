@@ -280,7 +280,7 @@ function writeTasks(tasks) {
     fs.writeFileSync(TASKS_DATA_FILE, JSON.stringify(tasks, null, 2) + '\n', 'utf-8');
 }
 
-const MAX_UPLOAD_BYTES = 200 * 1024 * 1024; // 200 MB
+const MAX_UPLOAD_BYTES = 500 * 1024 * 1024; // 500 MB
 const ALLOWED_MEDIA_MIME = new Map([
     ['image/jpeg', { ext: '.jpg', kind: 'image' }],
     ['image/png', { ext: '.png', kind: 'image' }],
@@ -1038,7 +1038,7 @@ const server = http.createServer(async (req, res) => {
 
         const contentLength = Number(req.headers['content-length'] || 0);
         if (contentLength > MAX_UPLOAD_BYTES) {
-            sendJson(res, 413, { error: 'Soubor je příliš velký (maximum je 200 MB).' });
+            sendJson(res, 413, { error: 'Soubor je příliš velký (maximum je 500 MB).' });
             req.resume();
             return;
         }
@@ -1068,7 +1068,7 @@ const server = http.createServer(async (req, res) => {
             if (finished) return;
             receivedBytes += chunk.length;
             if (receivedBytes > MAX_UPLOAD_BYTES) {
-                fail(413, 'Soubor je příliš velký (maximum je 200 MB).');
+                fail(413, 'Soubor je příliš velký (maximum je 500 MB).');
                 req.destroy();
             }
         });

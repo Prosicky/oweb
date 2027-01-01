@@ -17,7 +17,7 @@ const uploadedList = document.getElementById('uploaded-list');
 const uploadedEmpty = document.getElementById('uploaded-empty');
 const uploadedCount = document.getElementById('uploaded-count');
 
-const MAX_BYTES = 200 * 1024 * 1024;
+const MAX_BYTES = 500 * 1024 * 1024;
 let selectedFile = null;
 let previewObjectUrl = null;
 let isUploading = false;
@@ -73,7 +73,7 @@ function applySelectedFile(file) {
 
     if (file.size > MAX_BYTES) {
         clearPreview();
-        setStatus('Soubor je příliš velký (maximum je 200 MB).', 'error');
+        setStatus('Soubor je příliš velký (maximum je 500 MB).', 'error');
         return;
     }
 
