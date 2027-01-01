@@ -1231,6 +1231,48 @@ const server = http.createServer(async (req, res) => {
         return;
     }
 
+    // PATCH /api/projects/:id - úprava textů projektu (název, štítek, popis)
+    const editMatch = req.method === 'PATCH' && pathname.match(/^\/api\/projects\/([^/]+)$/);
+    if (editMatch) {
+        const session = getSession(req);
+        if (!session || !userHasAccess(session, 'fotky')) {
+            sendJson(res, 401, { error: 'Pro úpravu projektu se nejdřív přihlas.' });
+            return;
+        }
+        try {
+            const projectId = decodeURIComponent(editMatch[1]);
+            const body = await parseJsonBody(req);
+            const title = typeof body.title === 'string' ? body.title.trim() : '';
+            if (!title) {
+                sendJson(res, 400, { error: 'Vyplň prosím název projektu.' });
+                return;
+            }
+            const projects = readProjects().map(normalizeProject);
+            const project = projects.find((p) => p.id === projectId);
+            if (!project) {
+                sendJson(res, 404, { error: 'Projekt nenalezen.' });
+                return;
+            }
+            project.title = title;
+            if (typeof body.tag === 'string') project.tag = body.tag.trim();
+            if (typeof body.description === 'string') project.description = body.description.trim();
+            writeProjects(projects);
+            sendJson(res, 200, project);
+        } catch (error) {
+            if (error.message === 'INVALID_JSON') {
+                sendJson(res, 400, { error: 'Neplatný JSON.' });
+                return;
+            }
+            if (error.message === 'PAYLOAD_TOO_LARGE') {
+                sendJson(res, 413, { error: 'Text je příliš dlouhý.' });
+                return;
+            }
+            console.error('Chyba při úpravě projektu:', error);
+            sendJson(res, 500, { error: 'Nepodařilo se uložit změny.' });
+        }
+        return;
+    }
+
     // DELETE /api/projects/:projectId/items/:itemId - smazání jednotlivé fotky/videa z projektu
     const deleteItemMatch = req.method === 'DELETE' && pathname.match(/^\/api\/projects\/([^/]+)\/items\/([^/]+)$/);
     if (deleteItemMatch) {

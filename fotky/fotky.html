@@ -176,6 +176,51 @@
         </div>
     </dialog>
 
+    <dialog id="edit-dialog" class="lightbox-dialog edit-dialog" aria-labelledby="edit-title">
+        <form id="edit-form" class="upload-form edit-form" novalidate>
+            <div class="lightbox-top">
+                <div class="lightbox-heading">
+                    <h2 id="edit-title">Upravit projekt</h2>
+                </div>
+                <button type="button" id="edit-close-btn" class="icon-close-btn" aria-label="Zavřít">×</button>
+            </div>
+
+            <div class="field">
+                <label for="edit-project-title">Název projektu</label>
+                <input type="text" id="edit-project-title" required>
+            </div>
+            <div class="field">
+                <label for="edit-project-tag">Štítek</label>
+                <input type="text" id="edit-project-tag">
+            </div>
+            <div class="field">
+                <label for="edit-project-description">Popis</label>
+                <textarea id="edit-project-description" rows="4"></textarea>
+            </div>
+
+            <div class="field">
+                <label>Fotky a videa</label>
+                <div id="edit-items" class="preview-tiles"></div>
+            </div>
+            <div class="field">
+                <label for="edit-files">Přidat soubory</label>
+                <input
+                    type="file"
+                    id="edit-files"
+                    accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,video/x-m4v,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.m4v"
+                    multiple
+                >
+            </div>
+
+            <p id="edit-status" class="form-status" role="status" aria-live="polite"></p>
+
+            <div class="upload-actions">
+                <button type="submit" id="edit-save-btn" class="btn-submit upload-submit">Uložit změny</button>
+                <button type="button" id="edit-cancel-btn" class="btn-secondary upload-reset">Zrušit</button>
+            </div>
+        </form>
+    </dialog>
+
     <script src="/fotky/fotky.js" defer></script>
 </body>
 </html>

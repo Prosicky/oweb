@@ -494,6 +494,166 @@ if (lightboxDeleteBtn) {
     });
 }
 
+// --- Úprava projektu ---
+// Změny se provedou až po „Uložit změny“, „Zrušit“ je zahodí
+const editDialog = document.getElementById('edit-dialog');
+const editForm = document.getElementById('edit-form');
+const editTitleInput = document.getElementById('edit-project-title');
+const editTagInput = document.getElementById('edit-project-tag');
+const editDescInput = document.getElementById('edit-project-description');
+const editItemsEl = document.getElementById('edit-items');
+const editFilesInput = document.getElementById('edit-files');
+const editStatusEl = document.getElementById('edit-status');
+const editSaveBtn = document.getElementById('edit-save-btn');
+const editCloseBtn = document.getElementById('edit-close-btn');
+const editCancelBtn = document.getElementById('edit-cancel-btn');
+
+let editProject = null;
+let editRemovedIds = new Set();
+let isSavingEdit = false;
+
+function setEditStatus(message, type = '') {
+    editStatusEl.textContent = message;
+    editStatusEl.className = type ? `form-status ${type}` : 'form-status';
+}
+
+function renderEditItems() {
+    editItemsEl.replaceChildren();
+    editProject.items.forEach((item) => {
+        const removed = editRemovedIds.has(item.id);
+
+        const tile = document.createElement('div');
+        tile.className = removed ? 'preview-tile is-removed' : 'preview-tile';
+
+        const mediaWrap = document.createElement('div');
+        mediaWrap.className = 'preview-tile-media';
+        const media = document.createElement(item.kind === 'video' ? 'video' : 'img');
+        if (item.kind === 'video') {
+            media.muted = true;
+            media.preload = 'metadata';
+            media.src = `${item.url}#t=0.1`;
+        } else {
+            media.src = item.url;
+            media.alt = item.originalName || '';
+        }
+        mediaWrap.appendChild(media);
+
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'edit-item-toggle';
+        toggle.textContent = removed ? 'Vrátit zpět' : 'Smazat';
+        toggle.addEventListener('click', () => {
+            if (isSavingEdit) return;
+            if (removed) {
+                editRemovedIds.delete(item.id);
+            } else {
+                editRemovedIds.add(item.id);
+            }
+            renderEditItems();
+        });
+
+        tile.append(mediaWrap, toggle);
+        editItemsEl.appendChild(tile);
+    });
+}
+
+function openEditDialog(project) {
+    editProject = { ...project, items: [...project.items] };
+    editRemovedIds = new Set();
+    editForm.reset();
+    editTitleInput.value = project.title || '';
+    editTagInput.value = project.tag || '';
+    editDescInput.value = project.description || '';
+    setEditStatus('');
+    renderEditItems();
+    editDialog.showModal();
+}
+
+function closeEditDialog() {
+    if (!isSavingEdit) editDialog.close();
+}
+
+editCloseBtn.addEventListener('click', closeEditDialog);
+editCancelBtn.addEventListener('click', closeEditDialog);
+editDialog.addEventListener('cancel', (event) => {
+    if (isSavingEdit) event.preventDefault();
+});
+
+async function requestJson(url, options) {
+    const response = await fetch(url, options);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(data.error || `Chyba (HTTP ${response.status}).`);
+    }
+    return data;
+}
+
+editForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (isSavingEdit) return;
+
+    const title = editTitleInput.value.trim();
+    const files = Array.from(editFilesInput.files);
+    if (!title) {
+        setEditStatus('Vyplň prosím název projektu.', 'error');
+        return;
+    }
+    const tooBig = files.find((file) => file.size > MAX_BYTES);
+    if (tooBig) {
+        setEditStatus(`Soubor ${tooBig.name} přesahuje 500 MB.`, 'error');
+        return;
+    }
+    if (editProject.items.length - editRemovedIds.size + files.length === 0) {
+        setEditStatus('V projektu musí zůstat aspoň jeden soubor. Celý projekt smažeš tlačítkem „Smazat album“.', 'error');
+        return;
+    }
+
+    const base = `/api/projects/${encodeURIComponent(editProject.id)}`;
+    isSavingEdit = true;
+    editSaveBtn.disabled = true;
+    setEditStatus('Ukládám...', 'info');
+
+    try {
+        await requestJson(base, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                title,
+                tag: editTagInput.value.trim(),
+                description: editDescInput.value.trim(),
+            }),
+        });
+
+        // Nejdřív nahrát nové, až pak mazat — album tak nikdy nezůstane prázdné
+        for (let i = 0; i < files.length; i += 1) {
+            const updated = await uploadFileRequest(`${base}/items`, files[i], {}, (pct) => {
+                setEditStatus(`Nahrávám ${i + 1}/${files.length} · ${Math.round(pct)} %`, 'info');
+            });
+            editProject.items.push(updated.items[updated.items.length - 1]);
+            // Už nahraný soubor se při opakovaném uložení neposílá znovu
+            const rest = new DataTransfer();
+            files.slice(i + 1).forEach((file) => rest.items.add(file));
+            editFilesInput.files = rest.files;
+        }
+
+        for (const itemId of Array.from(editRemovedIds)) {
+            await requestJson(`${base}/items/${encodeURIComponent(itemId)}`, { method: 'DELETE' });
+            editRemovedIds.delete(itemId);
+            editProject.items = editProject.items.filter((item) => item.id !== itemId);
+        }
+
+        editDialog.close();
+        setStatus('Změny byly uloženy.', 'info');
+    } catch (error) {
+        setEditStatus(error.message || 'Nepodařilo se uložit změny.', 'error');
+        renderEditItems();
+    } finally {
+        isSavingEdit = false;
+        editSaveBtn.disabled = false;
+        await loadProjects();
+    }
+});
+
 function createAlbumBlock(project) {
     const items = Array.isArray(project.items) ? project.items : [];
     const block = document.createElement('article');
@@ -564,7 +724,13 @@ function createAlbumBlock(project) {
         }
     });
 
-    actions.append(openLink, deleteBtn);
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'btn-edit-outline';
+    editBtn.textContent = 'Edit';
+    editBtn.addEventListener('click', () => openEditDialog(project));
+
+    actions.append(openLink, editBtn, deleteBtn);
     header.append(info, actions);
     block.appendChild(header);
 
