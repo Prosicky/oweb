@@ -42,8 +42,9 @@ body {
     font-family: var(--font-sans);
     color: var(--text);
     background:
-        radial-gradient(ellipse 70% 40% at 15% -5%, rgba(122, 168, 166, 0.12), transparent 65%),
-        radial-gradient(ellipse 55% 35% at 85% 5%, rgba(92, 118, 160, 0.1), transparent 65%),
+        radial-gradient(ellipse 75% 45% at 15% -8%, rgba(16, 185, 115, 0.16), transparent 65%),
+        radial-gradient(ellipse 60% 40% at 88% 8%, rgba(142, 232, 194, 0.1), transparent 65%),
+        radial-gradient(ellipse 55% 45% at 50% 100%, rgba(16, 185, 115, 0.08), transparent 70%),
         var(--bg);
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
@@ -188,7 +189,7 @@ button {
 
 .hero-media-bg {
     position: absolute;
-    inset: 0 0 0 28%;
+    inset: 0;
     overflow: hidden;
     pointer-events: none;
 }
@@ -219,7 +220,7 @@ button {
 }
 
 .hero-media-slide.is-active {
-    opacity: 0.62;
+    opacity: 0.88;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -233,8 +234,8 @@ button {
     width: 100%;
     height: 100%;
     background:
-        radial-gradient(ellipse 65% 55% at 72% 38%, rgba(154, 198, 195, 0.2), transparent 68%),
-        radial-gradient(ellipse 50% 45% at 48% 85%, rgba(76, 108, 148, 0.22), transparent 70%),
+        radial-gradient(ellipse 65% 55% at 72% 38%, rgba(16, 185, 115, 0.2), transparent 68%),
+        radial-gradient(ellipse 50% 45% at 48% 85%, rgba(142, 232, 194, 0.14), transparent 70%),
         repeating-linear-gradient(
             to right,
             rgba(255, 255, 255, 0.03) 0 1px,
@@ -245,7 +246,7 @@ button {
             rgba(255, 255, 255, 0.03) 0 1px,
             transparent 1px 44px
         ),
-        linear-gradient(145deg, #101722 0%, #16212b 52%, #0e131b 100%);
+        linear-gradient(145deg, #0d1915 0%, #13251f 52%, #0c1412 100%);
 }
 
 .drone-frame-corner {
@@ -259,7 +260,7 @@ button {
 
 .drone-frame-tl {
     top: 1.5rem;
-    left: 24%;
+    left: 1.5rem;
     border-top-width: 2px;
     border-left-width: 2px;
 }
@@ -273,7 +274,7 @@ button {
 
 .drone-frame-bl {
     bottom: 1.5rem;
-    left: 24%;
+    left: 1.5rem;
     border-bottom-width: 2px;
     border-left-width: 2px;
 }
@@ -304,8 +305,8 @@ button {
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(to right, var(--surface) 0%, rgba(20, 25, 35, 0.78) 28%, rgba(20, 25, 35, 0.25) 68%, rgba(20, 25, 35, 0.35) 100%),
-        linear-gradient(to top, rgba(20, 25, 35, 0.92) 0%, rgba(20, 25, 35, 0.45) 45%, rgba(20, 25, 35, 0.12) 100%);
+        linear-gradient(to right, rgba(11, 20, 17, 0.78) 0%, rgba(11, 20, 17, 0.42) 38%, rgba(11, 20, 17, 0.08) 72%, rgba(11, 20, 17, 0.16) 100%),
+        linear-gradient(to top, rgba(11, 20, 17, 0.84) 0%, rgba(11, 20, 17, 0.34) 42%, rgba(11, 20, 17, 0.04) 75%, transparent 100%);
 }
 
 .hero-content {

@@ -59,7 +59,7 @@
                     tabindex="0"
                     role="button"
                     aria-controls="media-file"
-                    aria-label="Vyber fotku nebo video, nebo soubor přetáhni sem"
+                    aria-label="Vyber fotky nebo videa, nebo soubory přetáhni sem"
                 >
                     <input
                         type="file"
@@ -67,24 +67,32 @@
                         name="file"
                         class="dropzone-input"
                         accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,video/x-m4v,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.m4v"
-                        required
+                        multiple
                     >
                     <div id="dropzone-empty" class="dropzone-empty">
-                        <span class="dropzone-label">Přetáhni fotku nebo video sem</span>
-                        <span class="dropzone-hint">nebo klikni pro výběr souboru z počítače / telefonu</span>
+                        <span class="dropzone-label">Přetáhni fotky nebo videa sem</span>
+                        <span class="dropzone-hint">nebo klikni a vyber jeden či více souborů najednou</span>
                     </div>
-                    <div id="dropzone-preview" class="dropzone-preview" hidden></div>
+                </div>
+
+                <div id="preview-tiles-wrap" class="preview-tiles-wrap" hidden>
+                    <div class="preview-tiles-head">
+                        <span id="preview-count" class="preview-count"></span>
+                        <button type="button" id="preview-clear-btn" class="preview-clear-btn">
+                            Odebrat vše
+                        </button>
+                    </div>
+                    <div id="dropzone-preview" class="preview-tiles"></div>
                 </div>
 
                 <div class="upload-fields-grid">
                     <div class="field">
-                        <label for="project-title">Název</label>
+                        <label for="project-title">Název (volitelné u více souborů)</label>
                         <input
                             type="text"
                             id="project-title"
                             name="title"
                             placeholder="Např. Záběr z dronu — západ slunce"
-                            required
                         >
                     </div>
                     <div class="field">

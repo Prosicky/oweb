@@ -1,7 +1,9 @@
 const uploadForm = document.getElementById('upload-form');
 const dropzone = document.getElementById('dropzone');
 const fileInput = document.getElementById('media-file');
-const dropzoneEmpty = document.getElementById('dropzone-empty');
+const previewWrap = document.getElementById('preview-tiles-wrap');
+const previewCount = document.getElementById('preview-count');
+const previewClearBtn = document.getElementById('preview-clear-btn');
 const dropzonePreview = document.getElementById('dropzone-preview');
 const titleInput = document.getElementById('project-title');
 const tagInput = document.getElementById('project-tag');
@@ -18,8 +20,8 @@ const uploadedEmpty = document.getElementById('uploaded-empty');
 const uploadedCount = document.getElementById('uploaded-count');
 
 const MAX_BYTES = 500 * 1024 * 1024;
-let selectedFile = null;
-let previewObjectUrl = null;
+let selectedItems = [];
+let nextQueueId = 1;
 let isUploading = false;
 
 function formatBytes(bytes) {
@@ -47,76 +49,144 @@ function formatDate(timestamp) {
     }
 }
 
+function formatFileCount(count) {
+    if (count === 1) return '1 vybraný soubor';
+    if (count < 5) return `${count} vybrané soubory`;
+    return `${count} vybraných souborů`;
+}
+
+function titleFromFilename(filename) {
+    return filename.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || filename;
+}
+
 function setStatus(message, type = '') {
     statusEl.textContent = message;
     statusEl.className = type ? `form-status ${type}` : 'form-status';
 }
 
-function clearPreview() {
-    if (previewObjectUrl) {
-        URL.revokeObjectURL(previewObjectUrl);
-        previewObjectUrl = null;
-    }
-    selectedFile = null;
+function clearQueue() {
+    selectedItems.forEach((entry) => URL.revokeObjectURL(entry.url));
+    selectedItems = [];
     fileInput.value = '';
-    dropzonePreview.replaceChildren();
-    dropzonePreview.hidden = true;
-    dropzoneEmpty.hidden = false;
-    resetBtn.hidden = true;
+    renderPreviewTiles();
 }
 
-function applySelectedFile(file) {
-    if (!file) {
-        clearPreview();
-        return;
-    }
+function removeQueueItem(id) {
+    const idx = selectedItems.findIndex((entry) => entry.id === id);
+    if (idx === -1) return;
+    URL.revokeObjectURL(selectedItems[idx].url);
+    selectedItems.splice(idx, 1);
+    renderPreviewTiles();
+}
 
-    if (file.size > MAX_BYTES) {
-        clearPreview();
-        setStatus('Soubor je příliš velký (maximum je 500 MB).', 'error');
-        return;
-    }
-
-    if (previewObjectUrl) {
-        URL.revokeObjectURL(previewObjectUrl);
-    }
-
-    selectedFile = file;
-    previewObjectUrl = URL.createObjectURL(file);
+function renderPreviewTiles() {
     dropzonePreview.replaceChildren();
 
-    const isVideo =
-        file.type.startsWith('video/') ||
-        /\.(mp4|webm|mov|m4v)$/i.test(file.name);
-
-    const media = document.createElement(isVideo ? 'video' : 'img');
-    media.src = previewObjectUrl;
-    if (isVideo) {
-        media.controls = true;
-        media.muted = true;
-        media.playsInline = true;
-    } else {
-        media.alt = file.name;
+    if (selectedItems.length === 0) {
+        previewWrap.hidden = true;
+        resetBtn.hidden = true;
+        submitBtn.textContent = 'Nahrát do Nafocených projektů';
+        return;
     }
 
-    const meta = document.createElement('span');
-    meta.className = 'dropzone-meta';
-    meta.textContent = `${file.name} (${formatBytes(file.size)})`;
-
-    dropzonePreview.append(media, meta);
-    dropzoneEmpty.hidden = true;
-    dropzonePreview.hidden = false;
+    previewWrap.hidden = false;
     resetBtn.hidden = false;
-    setStatus('');
+    previewCount.textContent = formatFileCount(selectedItems.length);
+    submitBtn.textContent =
+        selectedItems.length === 1
+            ? 'Nahrát do Nafocených projektů'
+            : `Nahrát ${selectedItems.length} položek do galerie`;
 
-    if (!titleInput.value.trim()) {
-        titleInput.value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+    selectedItems.forEach((entry) => {
+        const tile = document.createElement('div');
+        tile.className = 'preview-tile';
+
+        const mediaWrap = document.createElement('div');
+        mediaWrap.className = 'preview-tile-media';
+
+        const media = document.createElement(entry.isVideo ? 'video' : 'img');
+        media.src = entry.url;
+        if (entry.isVideo) {
+            media.muted = true;
+            media.playsInline = true;
+            media.preload = 'metadata';
+        } else {
+            media.alt = entry.file.name;
+        }
+        mediaWrap.appendChild(media);
+
+        const badge = document.createElement('span');
+        badge.className = 'preview-tile-badge';
+        badge.textContent = entry.isVideo ? 'VIDEO' : 'FOTKA';
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'preview-tile-remove';
+        removeBtn.setAttribute('aria-label', `Odebrat ${entry.file.name}`);
+        removeBtn.textContent = '×';
+        removeBtn.addEventListener('click', () => {
+            if (isUploading) return;
+            removeQueueItem(entry.id);
+        });
+
+        const info = document.createElement('div');
+        info.className = 'preview-tile-info';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'preview-tile-name';
+        nameEl.textContent = entry.file.name;
+        nameEl.title = entry.file.name;
+
+        const sizeEl = document.createElement('span');
+        sizeEl.className = 'preview-tile-size';
+        sizeEl.textContent = formatBytes(entry.file.size);
+
+        info.append(nameEl, sizeEl);
+        tile.append(mediaWrap, badge, removeBtn, info);
+        dropzonePreview.appendChild(tile);
+    });
+}
+
+function addFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
+
+    const oversized = [];
+    let added = 0;
+
+    files.forEach((file) => {
+        if (file.size > MAX_BYTES) {
+            oversized.push(file.name);
+            return;
+        }
+        const isVideo =
+            file.type.startsWith('video/') ||
+            /\.(mp4|webm|mov|m4v)$/i.test(file.name);
+
+        selectedItems.push({
+            id: nextQueueId++,
+            file,
+            url: URL.createObjectURL(file),
+            isVideo,
+        });
+        added += 1;
+    });
+
+    fileInput.value = '';
+    renderPreviewTiles();
+
+    if (oversized.length > 0) {
+        setStatus(
+            `Některé soubory přesahují 500 MB a nebyly přidány: ${oversized.join(', ')}.`,
+            'error'
+        );
+    } else if (added > 0) {
+        setStatus('');
     }
 }
 
 fileInput.addEventListener('change', () => {
-    const file = fileInput.files?.[0];
-    applySelectedFile(file);
+    addFiles(fileInput.files);
 });
 
 dropzone.addEventListener('dragover', (event) => {
@@ -131,10 +201,7 @@ dropzone.addEventListener('dragleave', () => {
 dropzone.addEventListener('drop', (event) => {
     event.preventDefault();
     dropzone.classList.remove('is-dragover');
-    const file = event.dataTransfer?.files?.[0];
-    if (file) {
-        applySelectedFile(file);
-    }
+    addFiles(event.dataTransfer?.files);
 });
 
 dropzone.addEventListener('keydown', (event) => {
@@ -145,17 +212,26 @@ dropzone.addEventListener('keydown', (event) => {
 });
 
 resetBtn.addEventListener('click', () => {
-    clearPreview();
+    if (isUploading) return;
+    clearQueue();
     setStatus('');
 });
 
-function setProgress(percent) {
-    const clamped = Math.max(0, Math.min(100, Math.round(percent)));
-    progressBar.style.width = `${clamped}%`;
-    progressText.textContent = `${clamped} %`;
+if (previewClearBtn) {
+    previewClearBtn.addEventListener('click', () => {
+        if (isUploading) return;
+        clearQueue();
+        setStatus('');
+    });
 }
 
-function uploadFileWithProgress(file, metadata) {
+function setProgress(percent, label) {
+    const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+    progressBar.style.width = `${clamped}%`;
+    progressText.textContent = label || `${clamped} %`;
+}
+
+function uploadFileWithProgress(file, metadata, onProgress) {
     return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         xhr.open('POST', '/api/projects');
@@ -167,8 +243,8 @@ function uploadFileWithProgress(file, metadata) {
         xhr.setRequestHeader('X-Wide', metadata.wide ? '1' : '0');
 
         xhr.upload.addEventListener('progress', (event) => {
-            if (event.lengthComputable) {
-                setProgress((event.loaded / event.total) * 100);
+            if (event.lengthComputable && typeof onProgress === 'function') {
+                onProgress((event.loaded / event.total) * 100);
             }
         });
 
@@ -198,51 +274,80 @@ uploadForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (isUploading) return;
 
-    const title = titleInput.value.trim();
+    if (selectedItems.length === 0) {
+        setStatus('Vyber prosím alespoň jednu fotku nebo video.', 'error');
+        return;
+    }
+
+    const baseTitle = titleInput.value.trim();
     const tag = tagInput.value.trim();
     const description = descInput.value.trim();
     const wide = wideInput.checked;
 
-    if (!selectedFile) {
-        setStatus('Vyber prosím fotku nebo video.', 'error');
-        return;
-    }
-
-    if (!title) {
-        setStatus('Vyplň prosím název.', 'error');
-        titleInput.focus();
-        return;
-    }
+    const batch = selectedItems.slice();
+    const total = batch.length;
+    const failedIds = new Set();
+    let uploadedCountOk = 0;
 
     isUploading = true;
     submitBtn.disabled = true;
     resetBtn.disabled = true;
+    if (previewClearBtn) previewClearBtn.disabled = true;
     progressWrap.hidden = false;
-    setProgress(0);
-    setStatus('Nahrávám...', 'info');
+    setProgress(0, total > 1 ? `0 / ${total}` : '0 %');
+    setStatus(total > 1 ? `Nahrávám ${total} souborů...` : 'Nahrávám...', 'info');
 
-    try {
-        await uploadFileWithProgress(selectedFile, {
-            title,
-            tag,
-            description,
-            wide,
-        });
-        setProgress(100);
-        setStatus('Hotovo! Položka se přidala do záložky Nafocené projekty.', 'info');
-        uploadForm.reset();
-        clearPreview();
-        await loadProjects();
-    } catch (error) {
-        setStatus(error.message || 'Nahrávání se nezdařilo.', 'error');
-    } finally {
-        isUploading = false;
-        submitBtn.disabled = false;
-        resetBtn.disabled = false;
-        setTimeout(() => {
-            progressWrap.hidden = true;
-        }, 900);
+    for (let i = 0; i < batch.length; i += 1) {
+        const entry = batch[i];
+        const itemTitle = baseTitle
+            ? (total > 1 ? `${baseTitle} (${i + 1})` : baseTitle)
+            : titleFromFilename(entry.file.name);
+
+        try {
+            await uploadFileWithProgress(
+                entry.file,
+                { title: itemTitle, tag, description, wide },
+                (filePct) => {
+                    const overallPct = ((i + filePct / 100) / total) * 100;
+                    const label = total > 1 ? `${i + 1}/${total} · ${Math.round(filePct)} %` : `${Math.round(filePct)} %`;
+                    setProgress(overallPct, label);
+                }
+            );
+            uploadedCountOk += 1;
+            removeQueueItem(entry.id);
+        } catch (error) {
+            failedIds.add(entry.id);
+            setStatus(`Chyba u souboru „${entry.file.name}“: ${error.message}`, 'error');
+        }
     }
+
+    await loadProjects();
+
+    isUploading = false;
+    submitBtn.disabled = false;
+    resetBtn.disabled = false;
+    if (previewClearBtn) previewClearBtn.disabled = false;
+
+    if (failedIds.size === 0) {
+        setProgress(100, total > 1 ? `${total}/${total}` : '100 %');
+        setStatus(
+            total === 1
+                ? 'Hotovo! Položka se přidala do záložky Nafocené projekty.'
+                : `Hotovo! Nahráno ${uploadedCountOk} položek do záložky Nafocené projekty.`,
+            'info'
+        );
+        uploadForm.reset();
+        renderPreviewTiles();
+    } else if (uploadedCountOk > 0) {
+        setStatus(
+            `Nahráno ${uploadedCountOk} z ${total} položek. Zbývající soubory můžeš zkusit nahrát znovu.`,
+            'error'
+        );
+    }
+
+    setTimeout(() => {
+        progressWrap.hidden = true;
+    }, 900);
 });
 
 function createProjectCard(item) {
