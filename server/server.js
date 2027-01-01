@@ -1256,6 +1256,7 @@ const server = http.createServer(async (req, res) => {
             project.title = title;
             if (typeof body.tag === 'string') project.tag = body.tag.trim();
             if (typeof body.description === 'string') project.description = body.description.trim();
+            if (typeof body.wide === 'boolean') project.wide = body.wide;
             writeProjects(projects);
             sendJson(res, 200, project);
         } catch (error) {

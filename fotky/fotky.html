@@ -185,32 +185,54 @@
                 <button type="button" id="edit-close-btn" class="icon-close-btn" aria-label="Zavřít">×</button>
             </div>
 
-            <div class="field">
-                <label for="edit-project-title">Název projektu</label>
-                <input type="text" id="edit-project-title" required>
-            </div>
-            <div class="field">
-                <label for="edit-project-tag">Štítek</label>
-                <input type="text" id="edit-project-tag">
-            </div>
-            <div class="field">
-                <label for="edit-project-description">Popis</label>
-                <textarea id="edit-project-description" rows="4"></textarea>
-            </div>
-
-            <div class="field">
-                <label>Fotky a videa</label>
-                <div id="edit-items" class="preview-tiles"></div>
-            </div>
-            <div class="field">
-                <label for="edit-files">Přidat soubory</label>
+            <div
+                id="edit-dropzone"
+                class="dropzone"
+                tabindex="0"
+                role="button"
+                aria-controls="edit-files"
+                aria-label="Přidej fotky nebo videa, nebo soubory přetáhni sem"
+            >
                 <input
                     type="file"
                     id="edit-files"
+                    class="dropzone-input"
                     accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,video/x-m4v,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.m4v"
                     multiple
                 >
+                <div class="dropzone-empty">
+                    <span class="dropzone-label">Přetáhni další fotky nebo videa sem</span>
+                    <span class="dropzone-hint">nebo klikni a vyber jeden či více souborů najednou</span>
+                </div>
             </div>
+
+            <div class="preview-tiles-wrap">
+                <div class="preview-tiles-head">
+                    <span id="edit-count" class="preview-count"></span>
+                </div>
+                <div id="edit-items" class="preview-tiles"></div>
+            </div>
+
+            <div class="upload-fields-grid">
+                <div class="field">
+                    <label for="edit-project-title">Název projektu</label>
+                    <input type="text" id="edit-project-title" required>
+                </div>
+                <div class="field">
+                    <label for="edit-project-tag">Štítek (volitelné)</label>
+                    <input type="text" id="edit-project-tag">
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="edit-project-description">Popis pro celé album (volitelné)</label>
+                <textarea id="edit-project-description" rows="3"></textarea>
+            </div>
+
+            <label class="checkbox-row" for="edit-project-wide">
+                <input type="checkbox" id="edit-project-wide">
+                <span>Zobrazit kartu přes celou šířku galerie (hodí se pro hlavní video)</span>
+            </label>
 
             <p id="edit-status" class="form-status" role="status" aria-live="polite"></p>
 

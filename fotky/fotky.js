@@ -119,63 +119,74 @@ function renderPreviewTiles() {
             : `Nahrát album (${selectedItems.length} položek)`;
 
     selectedItems.forEach((entry) => {
-        const tile = document.createElement('div');
-        tile.className = 'preview-tile';
-
-        const mediaWrap = document.createElement('div');
-        mediaWrap.className = 'preview-tile-media';
-
-        const media = document.createElement(entry.isVideo ? 'video' : 'img');
-        if (entry.isVideo) {
-            media.muted = true;
-            media.playsInline = true;
-            media.preload = 'auto';
-            media.src = `${entry.url}#t=0.1`;
-            media.addEventListener('loadedmetadata', () => {
-                try {
-                    if (media.duration && media.currentTime < 0.05) {
-                        media.currentTime = Math.min(0.1, media.duration / 2);
-                    }
-                } catch {
-                    // Seek není podporován před načtením dat
-                }
-            }, { once: true });
-        } else {
-            media.src = entry.url;
-            media.alt = entry.file.name;
-        }
-        mediaWrap.appendChild(media);
-
-        const badge = document.createElement('span');
-        badge.className = 'preview-tile-badge';
-        badge.textContent = entry.isVideo ? 'VIDEO' : 'FOTKA';
-
-        const removeBtn = document.createElement('button');
-        removeBtn.type = 'button';
-        removeBtn.className = 'preview-tile-remove';
-        removeBtn.setAttribute('aria-label', `Odebrat ${entry.file.name}`);
-        removeBtn.textContent = '×';
-        removeBtn.addEventListener('click', () => {
-            if (isUploading) return;
-            removeQueueItem(entry.id);
-        });
-
-        const info = document.createElement('div');
-        info.className = 'preview-tile-info';
-
-        const nameEl = document.createElement('span');
-        nameEl.className = 'preview-tile-name';
-        nameEl.textContent = entry.file.name;
-        nameEl.title = entry.file.name;
-
-        const sizeEl = document.createElement('span');
-        sizeEl.className = 'preview-tile-size';
-        sizeEl.textContent = formatBytes(entry.file.size);
-
-        info.append(nameEl, sizeEl);
-        tile.append(mediaWrap, badge, removeBtn, info);
-        dropzonePreview.appendChild(tile);
+        dropzonePreview.appendChild(createPreviewTile({
+            isVideo: entry.isVideo,
+            src: entry.url,
+            name: entry.file.name,
+            size: entry.file.size,
+            onRemove: () => {
+                if (isUploading) return;
+                removeQueueItem(entry.id);
+            },
+        }));
     });
+}
+
+function createPreviewTile({ isVideo, src, name, size, removed = false, onRemove }) {
+    const tile = document.createElement('div');
+    tile.className = removed ? 'preview-tile is-removed' : 'preview-tile';
+
+    const mediaWrap = document.createElement('div');
+    mediaWrap.className = 'preview-tile-media';
+
+    const media = document.createElement(isVideo ? 'video' : 'img');
+    if (isVideo) {
+        media.muted = true;
+        media.playsInline = true;
+        media.preload = 'auto';
+        media.src = `${src}#t=0.1`;
+        media.addEventListener('loadedmetadata', () => {
+            try {
+                if (media.duration && media.currentTime < 0.05) {
+                    media.currentTime = Math.min(0.1, media.duration / 2);
+                }
+            } catch {
+                // Seek není podporován před načtením dat
+            }
+        }, { once: true });
+    } else {
+        media.src = src;
+        media.alt = name;
+    }
+    mediaWrap.appendChild(media);
+
+    const badge = document.createElement('span');
+    badge.className = 'preview-tile-badge';
+    badge.textContent = isVideo ? 'VIDEO' : 'FOTKA';
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'preview-tile-remove';
+    removeBtn.setAttribute('aria-label', removed ? `Vrátit ${name}` : `Odebrat ${name}`);
+    removeBtn.title = removed ? 'Vrátit zpět' : 'Smazat';
+    removeBtn.textContent = removed ? '↺' : '×';
+    removeBtn.addEventListener('click', onRemove);
+
+    const info = document.createElement('div');
+    info.className = 'preview-tile-info';
+
+    const nameEl = document.createElement('span');
+    nameEl.className = 'preview-tile-name';
+    nameEl.textContent = name;
+    nameEl.title = name;
+
+    const sizeEl = document.createElement('span');
+    sizeEl.className = 'preview-tile-size';
+    sizeEl.textContent = removed ? 'Smaže se po uložení' : formatBytes(size);
+
+    info.append(nameEl, sizeEl);
+    tile.append(mediaWrap, badge, removeBtn, info);
+    return tile;
 }
 
 function addFiles(fileList) {
@@ -503,6 +514,9 @@ const editTagInput = document.getElementById('edit-project-tag');
 const editDescInput = document.getElementById('edit-project-description');
 const editItemsEl = document.getElementById('edit-items');
 const editFilesInput = document.getElementById('edit-files');
+const editDropzone = document.getElementById('edit-dropzone');
+const editCountEl = document.getElementById('edit-count');
+const editWideInput = document.getElementById('edit-project-wide');
 const editStatusEl = document.getElementById('edit-status');
 const editSaveBtn = document.getElementById('edit-save-btn');
 const editCloseBtn = document.getElementById('edit-close-btn');
@@ -510,6 +524,7 @@ const editCancelBtn = document.getElementById('edit-cancel-btn');
 
 let editProject = null;
 let editRemovedIds = new Set();
+let editNewFiles = [];
 let isSavingEdit = false;
 
 function setEditStatus(message, type = '') {
@@ -521,52 +536,98 @@ function renderEditItems() {
     editItemsEl.replaceChildren();
     editProject.items.forEach((item) => {
         const removed = editRemovedIds.has(item.id);
-
-        const tile = document.createElement('div');
-        tile.className = removed ? 'preview-tile is-removed' : 'preview-tile';
-
-        const mediaWrap = document.createElement('div');
-        mediaWrap.className = 'preview-tile-media';
-        const media = document.createElement(item.kind === 'video' ? 'video' : 'img');
-        if (item.kind === 'video') {
-            media.muted = true;
-            media.preload = 'metadata';
-            media.src = `${item.url}#t=0.1`;
-        } else {
-            media.src = item.url;
-            media.alt = item.originalName || '';
-        }
-        mediaWrap.appendChild(media);
-
-        const toggle = document.createElement('button');
-        toggle.type = 'button';
-        toggle.className = 'edit-item-toggle';
-        toggle.textContent = removed ? 'Vrátit zpět' : 'Smazat';
-        toggle.addEventListener('click', () => {
-            if (isSavingEdit) return;
-            if (removed) {
-                editRemovedIds.delete(item.id);
-            } else {
-                editRemovedIds.add(item.id);
-            }
-            renderEditItems();
-        });
-
-        tile.append(mediaWrap, toggle);
-        editItemsEl.appendChild(tile);
+        editItemsEl.appendChild(createPreviewTile({
+            isVideo: item.kind === 'video',
+            src: item.url,
+            name: item.originalName || item.filename || 'Soubor',
+            size: item.size,
+            removed,
+            onRemove: () => {
+                if (isSavingEdit) return;
+                if (removed) {
+                    editRemovedIds.delete(item.id);
+                } else {
+                    editRemovedIds.add(item.id);
+                }
+                renderEditItems();
+            },
+        }));
     });
+    editNewFiles.forEach((entry) => {
+        editItemsEl.appendChild(createPreviewTile({
+            isVideo: entry.isVideo,
+            src: entry.url,
+            name: entry.file.name,
+            size: entry.file.size,
+            onRemove: () => {
+                if (isSavingEdit) return;
+                URL.revokeObjectURL(entry.url);
+                editNewFiles = editNewFiles.filter((other) => other !== entry);
+                renderEditItems();
+            },
+        }));
+    });
+    const total = editProject.items.length - editRemovedIds.size + editNewFiles.length;
+    editCountEl.textContent = `Po uložení v albu: ${total}`;
 }
+
+function addEditFiles(fileList) {
+    if (isSavingEdit) return;
+    const oversized = [];
+    Array.from(fileList || []).forEach((file) => {
+        if (file.size > MAX_BYTES) {
+            oversized.push(file.name);
+            return;
+        }
+        editNewFiles.push({
+            file,
+            url: URL.createObjectURL(file),
+            isVideo: file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(file.name),
+        });
+    });
+    editFilesInput.value = '';
+    setEditStatus(
+        oversized.length ? `Soubory přesahují 500 MB a nebyly přidány: ${oversized.join(', ')}.` : '',
+        oversized.length ? 'error' : ''
+    );
+    renderEditItems();
+}
+
+editFilesInput.addEventListener('change', () => addEditFiles(editFilesInput.files));
+editDropzone.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    editDropzone.classList.add('is-dragover');
+});
+editDropzone.addEventListener('dragleave', () => editDropzone.classList.remove('is-dragover'));
+editDropzone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    editDropzone.classList.remove('is-dragover');
+    addEditFiles(event.dataTransfer?.files);
+});
+editDropzone.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        editFilesInput.click();
+    }
+});
+editDialog.addEventListener('close', () => {
+    editNewFiles.forEach((entry) => URL.revokeObjectURL(entry.url));
+    editNewFiles = [];
+});
 
 function openEditDialog(project) {
     editProject = { ...project, items: [...project.items] };
     editRemovedIds = new Set();
+    editNewFiles = [];
     editForm.reset();
     editTitleInput.value = project.title || '';
     editTagInput.value = project.tag || '';
     editDescInput.value = project.description || '';
+    editWideInput.checked = Boolean(project.wide);
     setEditStatus('');
     renderEditItems();
     editDialog.showModal();
+    editDialog.scrollTop = 0;
 }
 
 function closeEditDialog() {
@@ -593,14 +654,9 @@ editForm.addEventListener('submit', async (event) => {
     if (isSavingEdit) return;
 
     const title = editTitleInput.value.trim();
-    const files = Array.from(editFilesInput.files);
+    const files = editNewFiles.map((entry) => entry.file);
     if (!title) {
         setEditStatus('Vyplň prosím název projektu.', 'error');
-        return;
-    }
-    const tooBig = files.find((file) => file.size > MAX_BYTES);
-    if (tooBig) {
-        setEditStatus(`Soubor ${tooBig.name} přesahuje 500 MB.`, 'error');
         return;
     }
     if (editProject.items.length - editRemovedIds.size + files.length === 0) {
@@ -621,6 +677,7 @@ editForm.addEventListener('submit', async (event) => {
                 title,
                 tag: editTagInput.value.trim(),
                 description: editDescInput.value.trim(),
+                wide: editWideInput.checked,
             }),
         });
 
@@ -631,9 +688,7 @@ editForm.addEventListener('submit', async (event) => {
             });
             editProject.items.push(updated.items[updated.items.length - 1]);
             // Už nahraný soubor se při opakovaném uložení neposílá znovu
-            const rest = new DataTransfer();
-            files.slice(i + 1).forEach((file) => rest.items.add(file));
-            editFilesInput.files = rest.files;
+            URL.revokeObjectURL(editNewFiles.shift().url);
         }
 
         for (const itemId of Array.from(editRemovedIds)) {

@@ -703,33 +703,23 @@
 }
 
 .edit-dialog {
-    width: min(640px, calc(100vw - 1.5rem));
+    width: min(860px, calc(100vw - 1.5rem));
     overflow-y: auto;
+    background: var(--surface);
+    border-radius: calc(var(--radius) + 2px);
 }
 
 .edit-form {
-    padding: 1rem 1.25rem 1.2rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
 }
 
-.edit-form .preview-tiles {
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+/* Formulář se neroztahuje ani nemačká, posouvá se celé okno */
+.edit-form > * {
+    flex-shrink: 0;
 }
 
 .preview-tile.is-removed .preview-tile-media {
     opacity: 0.25;
-}
-
-.edit-item-toggle {
-    padding: 0.45rem;
-    font-size: 0.82rem;
-    color: var(--danger);
-    background: transparent;
-    border: 0;
-    cursor: pointer;
-}
-
-.preview-tile.is-removed .edit-item-toggle {
-    color: var(--accent);
 }
 
 .uploaded-empty {
